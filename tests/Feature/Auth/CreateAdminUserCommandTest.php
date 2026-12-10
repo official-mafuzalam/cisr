@@ -1,0 +1,19 @@
+<?php
+
+use App\Enums\Role;
+
+it('creates an administrator through the interactive artisan command', function () {
+    $this->artisan('cisrs:create-admin', [
+        'email' => 'admin@example.com',
+        '--name' => 'Campus Admin',
+    ])
+        ->expectsQuestion('Password (minimum 8 characters, including a letter and number)', 'securepass1')
+        ->expectsQuestion('Confirm password', 'securepass1')
+        ->assertExitCode(0);
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'admin@example.com',
+        'role' => Role::Admin->value,
+        'is_active' => true,
+    ]);
+});
