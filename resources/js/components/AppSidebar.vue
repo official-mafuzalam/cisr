@@ -3,28 +3,20 @@ import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, ClipboardList, Folder, LayoutGrid, Plus } from 'lucide-vue-next';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import { BookOpen, ClipboardList, Folder, LayoutGrid, Plus, Users } from 'lucide-vue-next';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Requests',
-        href: '/requests',
-        icon: ClipboardList,
-    },
-    {
-        title: 'New request',
-        href: '/requests/create',
-        icon: Plus,
-    },
-];
+const page = usePage<SharedData>();
+
+const mainNavItems = computed<NavItem[]>(() => [
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
+    { title: 'Requests', href: '/requests', icon: ClipboardList },
+    { title: 'New request', href: '/requests/create', icon: Plus },
+    ...(page.props.auth.user.role === 'admin' ? [{ title: 'User management', href: '/admin/users', icon: Users }] : []),
+]);
 
 const footerNavItems: NavItem[] = [
     {

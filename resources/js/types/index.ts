@@ -21,6 +21,7 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    errors?: Record<string, string>;
     ziggy: {
         location: string;
         url: string;

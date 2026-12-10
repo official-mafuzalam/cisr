@@ -4,12 +4,12 @@ This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%2
 
 ## 1. Starting point and implementation decisions
 
-### Current repository baseline
+### Original repository baseline
 
-- The project is at its initial setup stage: Laravel is installed and the Vue frontend starter kit has been selected.
-- The starter kit may provide example authentication pages and flows, but these are not considered a completed CISRS authentication system. CISRS-specific registration rules, roles, permissions, and account lifecycle still need implementation and verification.
-- No CISRS-specific application code has been implemented yet. The database and app should be treated as starter-kit scaffolding until the phases below are completed.
-- The intended stack is Laravel 12, PHP 8.2+, Vue 3, TypeScript, Inertia 2, Vite, Tailwind, and Pest. Tests should use Pest with an in-memory SQLite database where available.
+- At the start of this plan, Laravel was installed and the Vue frontend starter kit had been selected, but no CISRS application code existed.
+- The starter kit's example authentication was not considered complete CISRS authentication; registration rules, roles, permissions, and account lifecycle had to be implemented and verified.
+- The intended stack is Laravel 12, PHP 8.2+, Vue 3, TypeScript, Inertia 2, Vite, Tailwind, and Pest. Tests use an in-memory SQLite database where available.
+- The live implementation state is tracked in the status table below; the initial baseline above is historical.
 
 ### Decisions for this implementation
 
@@ -26,7 +26,7 @@ This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%2
 | --- | --- | --- |
 | 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed; university domain, timezone, and admin bootstrap decisions remain open. |
 | 1. Domain foundation | Implemented; MySQL verification pending | CISRS schema, enums, models, factories, and idempotent seed data are in place; Pest passes against SQLite. |
-| 2. Authentication and administration | In progress | Requester-only registration, university-domain/ID validation, profile phone, role protection, inactive-account blocking, and secure interactive admin bootstrap are implemented; staff provisioning and admin CRUD remain. |
+| 2. Authentication and administration | In progress | Requester authentication and admin-user provisioning/role/department management with password-reset invitations and guarded deactivation are implemented; department/category/location CRUD remains. |
 | 3. Submit and track | In progress | Request submission, ticket/SLA calculation, private uploads/downloads, scoped list/detail, and pending-request edits are implemented; cancel and comments remain. |
 | 4. Workflow | Pending |  |
 | 5. Notifications and SLA | Pending |  |
@@ -76,7 +76,7 @@ The sequence below follows the design's seven-phase, eight-week estimate for one
 - Complete the CISRS account flows using the starter kit's existing session-auth patterns: registration, login/logout, password reset, email verification, and profile/password update.
 - Validate university email and ID at registration and force `requester` role server-side.
 - Block deactivated accounts and ensure existing starter-kit account behavior still works after the changes.
-- Add role/department management for admins and CRUD for departments, categories, and locations.
+- Add admin user provisioning, role/department assignment, and CRUD for departments, categories, and locations.
 - Implement policies for user and master-data administration, plus route-level access restrictions.
 - Build Inertia admin pages with validation feedback and active/inactive states.
 - Ensure role and department cannot be escalated through profile or registration payloads.
