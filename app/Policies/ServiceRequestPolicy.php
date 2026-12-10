@@ -31,6 +31,42 @@ class ServiceRequestPolicy
             && $serviceRequest->status === RequestStatus::Pending;
     }
 
+    public function cancel(User $user, ServiceRequest $serviceRequest): bool
+    {
+        return $user->is_active
+            && \in_array(RequestStatus::Cancelled, $serviceRequest->status->allowedNext(), true)
+            && ($user->role === Role::Admin
+                || ($user->role === Role::Requester && $serviceRequest->requester_id === $user->id));
+    }
+
+    public function comment(User $user, ServiceRequest $serviceRequest, bool $isInternal = false): bool
+    {
+        if (! $user->is_active || ($isInternal && $user->role === Role::Requester)) {
+            return false;
+        }
+
+        return match ($user->role) {
+            Role::Requester => ! $isInternal && $serviceRequest->requester_id === $user->id,
+            Role::Handler => $serviceRequest->assigned_to === $user->id,
+            Role::Supervisor => $serviceRequest->department_id === $user->department_id,
+            Role::Admin => true,
+        };
+    }
+
+    public function viewInternalNotes(User $user, ServiceRequest $serviceRequest): bool
+    {
+        if (! $user->is_active) {
+            return false;
+        }
+
+        return match ($user->role) {
+            Role::Handler => $serviceRequest->assigned_to === $user->id,
+            Role::Supervisor => $serviceRequest->department_id === $user->department_id,
+            Role::Admin => true,
+            Role::Requester => false,
+        };
+    }
+
     public function delete(User $user, ServiceRequest $serviceRequest): bool
     {
         return false;

@@ -61,7 +61,9 @@ class UserController extends Controller
                 ->with('warning', 'Account created, but its password setup email could not be sent. Resend it from the login page.');
         }
 
-        return to_route('admin.users.index')->with('status', 'Account created and password setup email sent.');
+        $user->sendEmailVerificationNotification();
+
+        return to_route('admin.users.index')->with('status', 'Account created; password setup and email verification links sent.');
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
@@ -75,11 +77,17 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'The last active administrator cannot be demoted.']);
         }
 
-        if ($user->email !== $data['email']) {
+        $emailChanged = $user->email !== $data['email'];
+
+        if ($emailChanged) {
             $user->email_verified_at = null;
         }
 
         $user->update($data);
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
 
         return to_route('admin.users.index')->with('status', 'User updated.');
     }

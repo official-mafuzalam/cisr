@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 it('restricts user management to administrators', function () {
@@ -33,7 +34,7 @@ it('allows administrators to create staff accounts and sends password setup emai
     ]);
 
     $response->assertRedirect(route('admin.users.index'))
-        ->assertSessionHas('status', 'Account created and password setup email sent.');
+        ->assertSessionHas('status', 'Account created; password setup and email verification links sent.');
 
     $user = User::query()->where('email', 'handler@example.test')->firstOrFail();
     expect($user->role)->toBe(Role::Handler)
@@ -43,6 +44,7 @@ it('allows administrators to create staff accounts and sends password setup emai
         ->and($user->is_active)->toBeTrue();
 
     Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertSentTo($user, VerifyEmail::class);
 
     $this->get(route('admin.users.index'))
         ->assertOk()

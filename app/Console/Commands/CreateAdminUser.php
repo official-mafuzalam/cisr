@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -29,6 +30,12 @@ class CreateAdminUser extends Command
      */
     public function handle(): int
     {
+        if (! Schema::hasColumn('users', 'role') || ! Schema::hasColumn('users', 'is_active')) {
+            $this->error('CISRS migrations are pending. Run `php artisan migrate` before creating an administrator.');
+
+            return self::FAILURE;
+        }
+
         $email = strtolower((string) ($this->argument('email') ?: $this->ask('Administrator email')));
         $name = (string) ($this->option('name') ?: $this->ask('Administrator name'));
 

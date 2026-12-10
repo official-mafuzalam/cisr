@@ -13,6 +13,14 @@ test('email verification screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
+test('unverified users cannot access authenticated application pages', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('verification.notice'));
+});
+
 test('email can be verified', function () {
     $user = User::factory()->unverified()->create();
 

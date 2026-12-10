@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\RequestAttachmentController;
+use App\Http\Controllers\RequestCommentController;
 use App\Http\Controllers\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('requests', [ServiceRequestController::class, 'index'])->name('requests.index');
     Route::get('requests/create', [ServiceRequestController::class, 'create'])->name('requests.create');
     Route::post('requests', [ServiceRequestController::class, 'store'])->name('requests.store');
+    Route::post('requests/{serviceRequest}/cancel', [ServiceRequestController::class, 'cancel'])->name('requests.cancel');
+    Route::post('requests/{serviceRequest}/comments', [RequestCommentController::class, 'store'])->name('requests.comments.store');
     Route::get('requests/{serviceRequest}', [ServiceRequestController::class, 'show'])->name('requests.show');
     Route::put('requests/{serviceRequest}', [ServiceRequestController::class, 'update'])->name('requests.update');
     Route::get('attachments/{attachment}/download', [RequestAttachmentController::class, 'download'])->name('attachments.download');

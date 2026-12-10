@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
@@ -7,6 +11,7 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    Notification::fake();
     config(['cisrs.university_email_domains' => ['example.com']]);
 
     $response = $this->post('/register', [
@@ -30,6 +35,12 @@ test('new users can register', function () {
         'department_id' => null,
         'is_active' => true,
     ]);
+
+    $user = User::query()->where('email', 'test@example.com')->firstOrFail();
+    expect($user->hasVerifiedEmail())->toBeFalse();
+    Notification::assertSentTo($user, VerifyEmail::class);
+
+    $this->get(route('dashboard'))->assertRedirect(route('verification.notice'));
 });
 
 test('registration rejects email addresses outside configured university domains', function () {

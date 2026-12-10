@@ -2,7 +2,8 @@
 import InputError from '@/components/InputError.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 interface ServiceRequestPage {
     id: number;
@@ -20,6 +21,16 @@ interface ServiceRequestPage {
     location_detail: string | null;
     handler: { id: number; name: string } | null;
     can_edit: boolean;
+    can_cancel: boolean;
+    can_comment: boolean;
+    can_internal_note: boolean;
+    comments: {
+        id: number;
+        body: string;
+        is_internal: boolean;
+        created_at: string;
+        user: { id: number; name: string };
+    }[];
     attachments: { id: number; original_name: string; size_kb: number; download_url: string }[];
     activities: {
         id: number;
@@ -40,6 +51,7 @@ interface LocationOption {
 const props = defineProps<{
     request: ServiceRequestPage;
     locations: LocationOption[];
+    status: string | null;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -53,9 +65,37 @@ const editForm = useForm({
     location_id: props.request.location ? String(props.request.location.id) : '',
     location_detail: props.request.location_detail ?? '',
 });
+const commentForm = useForm({ body: '', is_internal: false });
+const cancelError = ref<string | undefined>();
 
 const update = () => {
     editForm.put(route('requests.update', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const addComment = () => {
+    commentForm.post(route('requests.comments.store', { serviceRequest: props.request.id }), {
+        preserveScroll: true,
+        onSuccess: () => {
+            commentForm.body = '';
+            commentForm.is_internal = false;
+        },
+    });
+};
+
+const cancelRequest = () => {
+    if (window.confirm('Cancel this request?')) {
+        cancelError.value = undefined;
+        router.post(
+            route('requests.cancel', { serviceRequest: props.request.id }),
+            {},
+            {
+                preserveScroll: true,
+                onError: (errors) => {
+                    cancelError.value = errors.status;
+                },
+            },
+        );
+    }
 };
 
 const displayDate = (value: string | null) => (value ? new Date(value).toLocaleString() : '—');
@@ -67,6 +107,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
 
         <main class="mx-auto grid w-full max-w-6xl gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
             <section class="flex flex-col gap-5">
+                <p v-if="status" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">{{ status }}</p>
                 <header class="rounded-lg border p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
@@ -92,6 +133,44 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                         </li>
                     </ul>
                     <p v-else class="mt-2 text-sm text-muted-foreground">No attachments.</p>
+                </section>
+
+                <section class="rounded-lg border p-5">
+                    <h2 class="font-semibold">Comments</h2>
+                    <ul v-if="request.comments.length" class="mt-3 divide-y">
+                        <li v-for="comment in request.comments" :key="comment.id" class="py-3">
+                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                                <span class="font-medium">{{ comment.user.name }}</span>
+                                <span v-if="comment.is_internal" class="rounded-full border px-2 py-0.5 text-xs">Internal note</span>
+                                <time class="text-xs text-muted-foreground">{{ displayDate(comment.created_at) }}</time>
+                            </div>
+                            <p class="mt-2 whitespace-pre-wrap text-sm leading-6">{{ comment.body }}</p>
+                        </li>
+                    </ul>
+                    <p v-else class="mt-2 text-sm text-muted-foreground">No comments yet.</p>
+
+                    <form v-if="request.can_comment || request.can_internal_note" class="mt-4 grid gap-3" @submit.prevent="addComment">
+                        <label for="comment-body" class="text-sm font-medium">Add a comment</label>
+                        <textarea
+                            id="comment-body"
+                            v-model="commentForm.body"
+                            required
+                            maxlength="5000"
+                            rows="4"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="commentForm.errors.body" />
+                        <label v-if="request.can_internal_note" class="flex items-center gap-2 text-sm">
+                            <input v-model="commentForm.is_internal" type="checkbox" class="rounded border-input" />
+                            Staff-only internal note
+                        </label>
+                        <button
+                            :disabled="commentForm.processing"
+                            class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            {{ commentForm.processing ? 'Sending…' : 'Post comment' }}
+                        </button>
+                    </form>
                 </section>
 
                 <section class="rounded-lg border p-5">
@@ -143,6 +222,18 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                             <dd>{{ displayDate(request.created_at) }}</dd>
                         </div>
                     </dl>
+                </section>
+
+                <section v-if="request.can_cancel" class="rounded-lg border border-destructive/40 p-5">
+                    <h2 class="font-semibold">Cancel request</h2>
+                    <p class="mt-2 text-sm text-muted-foreground">This is available while the request is pending or assigned.</p>
+                    <InputError :message="cancelError" />
+                    <button
+                        class="mt-3 rounded-md border border-destructive px-4 py-2 text-sm text-destructive disabled:opacity-50"
+                        @click="cancelRequest"
+                    >
+                        Cancel request
+                    </button>
                 </section>
 
                 <section v-if="request.can_edit" class="rounded-lg border p-5">

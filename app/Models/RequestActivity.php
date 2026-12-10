@@ -13,11 +13,14 @@ class RequestActivity extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['request_id', 'user_id', 'action', 'from_value', 'to_value', 'note'];
+    protected $fillable = ['request_id', 'user_id', 'action', 'from_value', 'to_value', 'note', 'is_internal'];
 
     protected function casts(): array
     {
-        return ['action' => ActivityAction::class];
+        return [
+            'action' => ActivityAction::class,
+            'is_internal' => 'boolean',
+        ];
     }
 
     public function request(): BelongsTo

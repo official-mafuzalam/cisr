@@ -9,8 +9,10 @@ use App\Models\Category;
 use App\Models\Location;
 use App\Models\RequestActivity;
 use App\Models\ServiceRequest;
+use App\Services\RequestCancellationService;
 use App\Services\RequestSubmissionService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -93,8 +95,22 @@ class ServiceRequestController extends Controller
             'location:id,name',
             'handler:id,name',
             'attachments:id,request_id,original_name,size_kb',
-            'activities.user:id,name',
         ]);
+
+        $viewer = $request->user();
+        $canViewInternalNotes = $viewer->can('viewInternalNotes', $serviceRequest);
+        $comments = $serviceRequest->comments()
+            ->when(! $canViewInternalNotes, fn ($query) => $query->where('is_internal', false))
+            ->with('user:id,name')
+            ->oldest()
+            ->get();
+        /** @var Collection<int, RequestActivity> $activities */
+        $activities = $serviceRequest->activities()
+            ->when(! $canViewInternalNotes, fn ($query) => $query->where('is_internal', false))
+            ->with('user:id,name')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
 
         return Inertia::render('requests/Show', [
             'request' => [
@@ -114,14 +130,24 @@ class ServiceRequestController extends Controller
                 'location' => $serviceRequest->location?->only(['id', 'name']),
                 'location_detail' => $serviceRequest->location_detail,
                 'handler' => $serviceRequest->handler?->only(['id', 'name']),
-                'can_edit' => $request->user()->can('update', $serviceRequest),
+                'can_edit' => $viewer->can('update', $serviceRequest),
+                'can_cancel' => $viewer->can('cancel', $serviceRequest),
+                'can_comment' => $viewer->can('comment', [$serviceRequest, false]),
+                'can_internal_note' => $viewer->can('comment', [$serviceRequest, true]),
+                'comments' => $comments->map(fn ($comment): array => [
+                    'id' => $comment->id,
+                    'body' => $comment->body,
+                    'is_internal' => $comment->is_internal,
+                    'created_at' => $comment->created_at->toIso8601String(),
+                    'user' => $comment->user->only(['id', 'name']),
+                ])->values(),
                 'attachments' => $serviceRequest->attachments->map(fn ($attachment): array => [
                     'id' => $attachment->id,
                     'original_name' => $attachment->original_name,
                     'size_kb' => $attachment->size_kb,
                     'download_url' => route('attachments.download', $attachment),
                 ])->values(),
-                'activities' => $serviceRequest->activities->map(fn (RequestActivity $activity): array => [
+                'activities' => $activities->map(fn (RequestActivity $activity): array => [
                     'id' => $activity->id,
                     'action' => $activity->action->value,
                     'from_value' => $activity->from_value,
@@ -135,7 +161,19 @@ class ServiceRequestController extends Controller
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'parent_id']),
+            'status' => $request->session()->get('status'),
         ]);
+    }
+
+    public function cancel(
+        Request $request,
+        ServiceRequest $serviceRequest,
+        RequestCancellationService $cancellation,
+    ): RedirectResponse {
+        $this->authorize('cancel', $serviceRequest);
+        $cancellation->cancel($request->user(), $serviceRequest);
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request cancelled.');
     }
 
     public function update(UpdateServiceRequest $request, ServiceRequest $serviceRequest): RedirectResponse
