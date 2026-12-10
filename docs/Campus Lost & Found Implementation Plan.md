@@ -1,0 +1,64 @@
+# Campus Lost & Found — Implementation Plan
+
+This is the active plan for the product scope confirmed on 2026-12-10. The earlier Issue & Service Request design and plan are retained as historical references; they are no longer the target product.
+
+## Reuse and scope
+
+- Keep the existing Laravel session authentication, email verification, user administration, and administrator bootstrap.
+- Replace issue/service-request workflows with lost/found item reports and in-person claim handover.
+- Keep existing request data and migrations untouched until the Lost & Found replacement is working and a safe retirement/migration decision is made.
+- Use Laravel + Vue + Inertia, server-side policies, private file storage, and focused Pest tests.
+
+## Confirmed product rules
+
+- Support both lost and found reports.
+- Signed-in users can browse, create reports, and submit claims.
+- Found-item reporter contact details are visible to signed-in users.
+- A claimant privately describes why they believe a found item is theirs; proof happens face-to-face.
+- The finder marks a found report returned after handover. An owner can close their own lost report.
+- No automatic matching, anonymous reports, or online identity-document upload in the first version.
+
+## Status
+
+| Phase | Status | Exit criteria |
+| --- | --- | --- |
+| 0. Product pivot and design | Complete | Lost & Found scope and claim/return rules recorded in the active design. |
+| 1. Reports | Implemented | Authenticated users can create, browse, search, filter, view, and edit reports; owners can close lost reports; private photos require signed-in access. |
+| 2. Claims and return | Pending | Owners can privately claim found items; only the finder can mark the report returned after handover; audit and policy tests pass. |
+| 3. Notifications and administration | Pending | Relevant parties receive updates; administrators can moderate reports; private claim details stay restricted. |
+| 4. Retire old workflows and release | Pending | Old request UI is removed from the active product without destructive data loss; full tests, build, accessibility, and deployment checks pass. |
+
+## Implementation sequence
+
+### Phase 1 — Lost and found reports
+
+- Add report types, statuses, validation, policies, persistence, activity history, and optional item photos.
+- Build list/search/filter, create, detail, edit, and owner-close experiences in Inertia/Vue.
+- Reuse campus locations where suitable; add Lost & Found item categories without coupling them to the retired issue/service categories.
+- Ensure all report and image access requires an authenticated, active account.
+
+### Phase 2 — Claims and handover
+
+- Add one-to-many claims for found reports with claimant-only/finder-only details.
+- Prevent claiming one's own report and prevent claims on returned/closed items.
+- Let the finder mark the found item returned after face-to-face proof and handover.
+- Record report and claim activity atomically; test multiple claims and post-return restrictions.
+
+### Phase 3 — Notifications and administration
+
+- Notify the finder when a claim arrives and the claimant when the report is returned or closed.
+- Add admin moderation for inappropriate or fraudulent reports.
+- Keep claim explanations private and do not send them to unrelated users.
+
+### Phase 4 — Retirement and release
+
+- Remove obsolete request workflows from navigation and active routes after replacement flows pass.
+- Preserve existing data/migration history unless an explicit retention/migration plan permits cleanup.
+- Run the complete Pest suite, Pint, frontend lint/format/build, and MySQL migration smoke checks.
+- Document SMTP, private storage, backups, and production configuration.
+
+## Progress and delivery
+
+- Update this table and the session todos at each batch/phase boundary.
+- Run focused tests for each change and broader checks at phase completion.
+- The user commits and pushes; notify them when a validated batch is ready.

@@ -118,7 +118,9 @@ const goToPage = (pageNumber: number) => {
 
             <section class="rounded-lg border p-4">
                 <h2 class="mb-1 text-lg font-medium">Create an account</h2>
-                <p class="mb-4 text-sm text-muted-foreground">The user will receive an email to set their password.</p>
+                <p class="mb-4 text-sm text-muted-foreground">
+                    After email delivery is configured, the user will receive password setup and verification links.
+                </p>
 
                 <form class="grid gap-4 md:grid-cols-2" @submit.prevent="createUser">
                     <label class="grid gap-1 text-sm">

@@ -51,6 +51,35 @@ it('allows administrators to create staff accounts and sends password setup emai
         ->assertInertia(fn ($page) => $page->component('admin/Users')->has('users.data', 2));
 });
 
+it('warns administrators when account emails are only written to the log', function () {
+    Notification::fake();
+    config(['mail.default' => 'log']);
+
+    $admin = User::factory()->create([
+        'role' => Role::Admin,
+        'requester_type' => null,
+        'university_id' => null,
+        'department_id' => null,
+    ]);
+
+    $response = $this->actingAs($admin)->post(route('admin.users.store'), [
+        'name' => 'Campus Handler',
+        'email' => 'handler@example.test',
+        'role' => Role::Handler->value,
+        'requester_type' => 'student',
+        'university_id' => '',
+        'department_id' => Department::factory()->create()->id,
+    ]);
+
+    $response->assertRedirect(route('admin.users.index'))
+        ->assertSessionHas('warning', 'Account created, but emails were written to the Laravel log instead of being delivered. Configure SMTP in .env, then run php artisan config:clear.')
+        ->assertSessionMissing('status');
+
+    $user = User::query()->where('email', 'handler@example.test')->firstOrFail();
+    Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
+
 it('requires university identity details and a configured university email for managed requesters', function () {
     config(['cisrs.university_email_domains' => ['campus.example.edu']]);
 

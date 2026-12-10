@@ -1,5 +1,7 @@
 # Campus Issue & Service Request System – System Design
 
+> Historical design only: the current application has pivoted to Campus Lost & Found. See [the active Lost & Found design](./Campus%20Lost%20%26%20Found%20System%20-%20Design.md).
+
 Dec 10, 2026 · @Mafuz Alam
 
 ## 1. Overview and scope

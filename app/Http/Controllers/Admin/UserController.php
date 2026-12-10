@@ -63,6 +63,11 @@ class UserController extends Controller
 
         $user->sendEmailVerificationNotification();
 
+        if (config('mail.default') === 'log') {
+            return to_route('admin.users.index')
+                ->with('warning', 'Account created, but emails were written to the Laravel log instead of being delivered. Configure SMTP in .env, then run php artisan config:clear.');
+        }
+
         return to_route('admin.users.index')->with('status', 'Account created; password setup and email verification links sent.');
     }
 

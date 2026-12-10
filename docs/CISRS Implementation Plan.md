@@ -1,5 +1,7 @@
 # Campus Issue & Service Request System — Implementation Plan
 
+> Superseded for the current application: the product has pivoted to Campus Lost & Found. See [the active Lost & Found implementation plan](./Campus%20Lost%20%26%20Found%20Implementation%20Plan.md). This file remains as a historical record of the earlier scope.
+
 This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%20System%20%E2%80%93%20System%20Design.md) into an incremental build sequence for this repository. It records the current starter-kit baseline, implementation decisions, dependencies, and completion checks so each phase can be implemented and verified before the next.
 
 ## 1. Starting point and implementation decisions

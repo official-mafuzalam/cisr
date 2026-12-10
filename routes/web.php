@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ItemReportController;
+use App\Http\Controllers\ItemReportPhotoController;
 use App\Http\Controllers\RequestAttachmentController;
 use App\Http\Controllers\RequestCommentController;
 use App\Http\Controllers\ServiceRequestController;
@@ -38,6 +40,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
     Route::put('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
     Route::post('admin/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('admin.users.toggle-active');
+
+    Route::get('lost-found', [ItemReportController::class, 'index'])->name('lost-found.index');
+    Route::get('lost-found/create', [ItemReportController::class, 'create'])->name('lost-found.create');
+    Route::post('lost-found', [ItemReportController::class, 'store'])->name('lost-found.store');
+    Route::get('lost-found/{itemReport}/edit', [ItemReportController::class, 'edit'])->name('lost-found.edit');
+    Route::put('lost-found/{itemReport}', [ItemReportController::class, 'update'])->name('lost-found.update');
+    Route::get('lost-found/{itemReport}/photo', [ItemReportPhotoController::class, 'show'])->name('lost-found.photo');
+    Route::post('lost-found/{itemReport}/close', [ItemReportController::class, 'close'])->name('lost-found.close');
+    Route::get('lost-found/{itemReport}', [ItemReportController::class, 'show'])->name('lost-found.show');
 
     Route::get('requests', [ServiceRequestController::class, 'index'])->name('requests.index');
     Route::get('requests/create', [ServiceRequestController::class, 'create'])->name('requests.create');
