@@ -19,8 +19,17 @@ class UniversityEmail implements ValidationRule
         }
 
         $domain = Str::lower(Str::afterLast((string) $value, '@'));
+        $matchesApprovedDomain = false;
 
-        if (! in_array($domain, $domains, true)) {
+        foreach ($domains as $approvedDomain) {
+            if ($domain === $approvedDomain || Str::endsWith($domain, '.'.$approvedDomain)) {
+                $matchesApprovedDomain = true;
+
+                break;
+            }
+        }
+
+        if (! $matchesApprovedDomain) {
             $fail('Use an email address from an approved university domain.');
         }
     }

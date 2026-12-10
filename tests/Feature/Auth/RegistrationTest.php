@@ -58,6 +58,38 @@ test('registration rejects email addresses outside configured university domains
     $this->assertGuest();
 });
 
+test('registration accepts subdomains of configured university email domains', function () {
+    Notification::fake();
+    config(['cisrs.university_email_domains' => ['bubt.edu.bd']]);
+
+    $response = $this->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@cse.bubt.edu.bd',
+        'university_id' => 'STU-10004',
+        'requester_type' => 'student',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+    ]);
+
+    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertDatabaseHas('users', ['email' => 'test@cse.bubt.edu.bd']);
+});
+
+test('registration rejects email domains that only resemble a configured domain', function () {
+    config(['cisrs.university_email_domains' => ['bubt.edu.bd']]);
+
+    $this->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@notbubt.edu.bd',
+        'university_id' => 'STU-10005',
+        'requester_type' => 'student',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});
+
 test('registration is unavailable until university email domains are configured', function () {
     config(['cisrs.university_email_domains' => []]);
 
