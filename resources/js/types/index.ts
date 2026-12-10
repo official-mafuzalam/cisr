@@ -33,6 +33,12 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    role: 'requester' | 'handler' | 'supervisor' | 'admin';
+    requester_type: 'student' | 'faculty' | 'staff' | null;
+    university_id: string | null;
+    phone: string | null;
+    department_id: number | null;
+    is_active: boolean;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;

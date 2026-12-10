@@ -33,6 +33,7 @@ const user = page.props.auth.user as User;
 const form = useForm({
     name: user.name,
     email: user.email,
+    phone: user.phone ?? '',
 });
 
 const submit = () => {
@@ -48,7 +49,7 @@ const submit = () => {
 
         <SettingsLayout>
             <div class="flex flex-col space-y-6">
-                <HeadingSmall title="Profile information" description="Update your name and email address" />
+                <HeadingSmall title="Profile information" description="Update your name, university email, and phone number" />
 
                 <form @submit.prevent="submit" class="space-y-6">
                     <div class="grid gap-2">
@@ -69,6 +70,12 @@ const submit = () => {
                             placeholder="Email address"
                         />
                         <InputError class="mt-2" :message="form.errors.email" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="phone">Phone (optional)</Label>
+                        <Input id="phone" type="tel" class="mt-1 block w-full" v-model="form.phone" autocomplete="tel" placeholder="Phone number" />
+                        <InputError class="mt-2" :message="form.errors.phone" />
                     </div>
 
                     <div v-if="mustVerifyEmail && !user.email_verified_at">

@@ -14,12 +14,19 @@ test('profile page is displayed', function () {
 
 test('profile information can be updated', function () {
     $user = User::factory()->create();
+    config([
+        'cisrs.university_email_domains' => [
+            'example.com',
+            substr(strrchr($user->email, '@'), 1),
+        ],
+    ]);
 
     $response = $this
         ->actingAs($user)
         ->patch('/settings/profile', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'phone' => '555-0102',
         ]);
 
     $response
@@ -30,11 +37,17 @@ test('profile information can be updated', function () {
 
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
+    expect($user->phone)->toBe('555-0102');
     expect($user->email_verified_at)->toBeNull();
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
     $user = User::factory()->create();
+    config([
+        'cisrs.university_email_domains' => [
+            substr(strrchr($user->email, '@'), 1),
+        ],
+    ]);
 
     $response = $this
         ->actingAs($user)

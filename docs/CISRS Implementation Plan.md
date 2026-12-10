@@ -26,7 +26,7 @@ This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%2
 | --- | --- | --- |
 | 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed; university domain, timezone, and admin bootstrap decisions remain open. |
 | 1. Domain foundation | Implemented; MySQL verification pending | CISRS schema, enums, models, factories, and idempotent seed data are in place; Pest passes against SQLite. |
-| 2. Authentication and administration | Pending | Starter-kit auth still needs CISRS roles and requester identity rules. |
+| 2. Authentication and administration | In progress | Requester-only registration, university-domain/ID validation, profile phone, role protection, and inactive-account blocking are implemented; staff provisioning and admin CRUD remain. |
 | 3. Submit and track | Pending |  |
 | 4. Workflow | Pending |  |
 | 5. Notifications and SLA | Pending |  |
@@ -184,6 +184,7 @@ Apply these throughout every phase:
 - **Frontend:** Follow the current TypeScript/Inertia patterns and reuse the existing layouts and UI components where they fit.
 - **Tests:** Prefer focused Pest feature tests for permissions, workflow, validation, queries, and scheduled commands. Use frozen time for SLA tests and fake storage/notifications/mail.
 - **Quality gate:** For each change, run the focused Pest tests and relevant frontend checks; at release run the complete suite and production build.
+- **Local setup:** Set `UNIVERSITY_EMAIL_DOMAINS` to the institution's comma-separated email domains before enabling requester registration; registration fails closed when it is empty.
 
 ## 4. Efficient implementation rules
 

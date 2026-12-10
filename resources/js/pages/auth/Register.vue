@@ -11,6 +11,9 @@ import { LoaderCircle } from 'lucide-vue-next';
 const form = useForm({
     name: '',
     email: '',
+    university_id: '',
+    requester_type: 'student',
+    phone: '',
     password: '',
     password_confirmation: '',
 });
@@ -41,15 +44,43 @@ const submit = () => {
                 </div>
 
                 <div class="grid gap-2">
+                    <Label for="university_id">University ID</Label>
+                    <Input id="university_id" type="text" required tabindex="3" v-model="form.university_id" placeholder="Student or employee ID" />
+                    <InputError :message="form.errors.university_id" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="requester_type">Account type</Label>
+                    <select
+                        id="requester_type"
+                        v-model="form.requester_type"
+                        required
+                        tabindex="4"
+                        class="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                    >
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="staff">Staff</option>
+                    </select>
+                    <InputError :message="form.errors.requester_type" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="phone">Phone (optional)</Label>
+                    <Input id="phone" type="tel" tabindex="5" autocomplete="tel" v-model="form.phone" placeholder="Phone number" />
+                    <InputError :message="form.errors.phone" />
+                </div>
+
+                <div class="grid gap-2">
                     <Label for="password">Password</Label>
                     <Input
                         id="password"
                         type="password"
                         required
-                        tabindex="3"
+                        tabindex="6"
                         autocomplete="new-password"
                         v-model="form.password"
-                        placeholder="Password"
+                        placeholder="At least 8 characters, including a letter and number"
                     />
                     <InputError :message="form.errors.password" />
                 </div>
@@ -60,7 +91,7 @@ const submit = () => {
                         id="password_confirmation"
                         type="password"
                         required
-                        tabindex="4"
+                        tabindex="7"
                         autocomplete="new-password"
                         v-model="form.password_confirmation"
                         placeholder="Confirm password"
@@ -68,7 +99,7 @@ const submit = () => {
                     <InputError :message="form.errors.password_confirmation" />
                 </div>
 
-                <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
+                <Button type="submit" class="mt-2 w-full" tabindex="8" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Create account
                 </Button>
@@ -76,7 +107,7 @@ const submit = () => {
 
             <div class="text-center text-sm text-muted-foreground">
                 Already have an account?
-                <TextLink :href="route('login')" class="underline underline-offset-4" tabindex="6">Log in</TextLink>
+                <TextLink :href="route('login')" class="underline underline-offset-4" tabindex="9">Log in</TextLink>
             </div>
         </form>
     </AuthBase>

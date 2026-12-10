@@ -7,13 +7,57 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    config(['cisrs.university_email_domains' => ['example.com']]);
+
     $response = $this->post('/register', [
         'name' => 'Test User',
         'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'university_id' => 'STU-10001',
+        'requester_type' => 'student',
+        'phone' => '555-0101',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+        'role' => 'admin',
+        'department_id' => 999,
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'university_id' => 'STU-10001',
+        'role' => 'requester',
+        'department_id' => null,
+        'is_active' => true,
+    ]);
+});
+
+test('registration rejects email addresses outside configured university domains', function () {
+    config(['cisrs.university_email_domains' => ['university.edu']]);
+
+    $this->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'university_id' => 'STU-10002',
+        'requester_type' => 'student',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});
+
+test('registration is unavailable until university email domains are configured', function () {
+    config(['cisrs.university_email_domains' => []]);
+
+    $this->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'university_id' => 'STU-10003',
+        'requester_type' => 'student',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
 });
