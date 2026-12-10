@@ -24,7 +24,7 @@ This is the active plan for the product scope confirmed on 2026-12-10. The earli
 | --- | --- | --- |
 | 0. Product pivot and design | Complete | Lost & Found scope and claim/return rules recorded in the active design. |
 | 1. Reports | Implemented | Authenticated users can create, browse, search, filter, view, and edit reports; owners can close lost reports; private photos require signed-in access. |
-| 2. Claims and return | Pending | Owners can privately claim found items; only the finder can mark the report returned after handover; audit and policy tests pass. |
+| 2. Claims and return | Implemented | Claim details are private to the claimant and finder; only the finder can mark a found report returned after handover; claim and return tests pass. |
 | 3. Notifications and administration | Pending | Relevant parties receive updates; administrators can moderate reports; private claim details stay restricted. |
 | 4. Retire old workflows and release | Pending | Old request UI is removed from the active product without destructive data loss; full tests, build, accessibility, and deployment checks pass. |
 
@@ -39,10 +39,11 @@ This is the active plan for the product scope confirmed on 2026-12-10. The earli
 
 ### Phase 2 — Claims and handover
 
-- Add one-to-many claims for found reports with claimant-only/finder-only details.
-- Prevent claiming one's own report and prevent claims on returned/closed items.
-- Let the finder mark the found item returned after face-to-face proof and handover.
-- Record report and claim activity atomically; test multiple claims and post-return restrictions.
+- Add one claim per user per found report, with a unique database constraint and pending/returned/not-selected states.
+- Keep claim explanations and claimant contact visible only to the claimant and finder; hide claim-submission history from other users.
+- Prevent claiming one's own report and prevent claims on lost, returned, or closed reports.
+- Let only the finder select a pending claim and mark the report returned after face-to-face proof and handover.
+- Record claim submission and return activity in the same transactions as their state changes; test privacy, authorization, multiple claims, and post-return restrictions.
 
 ### Phase 3 — Notifications and administration
 
@@ -62,3 +63,4 @@ This is the active plan for the product scope confirmed on 2026-12-10. The earli
 - Update this table and the session todos at each batch/phase boundary.
 - Run focused tests for each change and broader checks at phase completion.
 - The user commits and pushes; notify them when a validated batch is ready.
+- Phase 2 implemented: private claims, finder-confirmed handover, and focused feature coverage are complete.

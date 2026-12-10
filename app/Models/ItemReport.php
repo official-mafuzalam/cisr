@@ -56,4 +56,9 @@ class ItemReport extends Model
     {
         return $this->hasMany(ItemReportActivity::class);
     }
+
+    public function claims(): HasMany
+    {
+        return $this->hasMany(ItemClaim::class);
+    }
 }

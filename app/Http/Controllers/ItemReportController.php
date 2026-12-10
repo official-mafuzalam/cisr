@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ItemCategory;
+use App\Enums\ItemClaimStatus;
 use App\Enums\ItemReportStatus;
 use App\Enums\ItemReportType;
+use App\Http\Requests\MarkItemReturnedRequest;
 use App\Http\Requests\SaveItemReportRequest;
+use App\Http\Requests\StoreItemClaimRequest;
+use App\Models\ItemClaim;
 use App\Models\ItemReport;
 use App\Services\ItemReportService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -77,7 +82,28 @@ class ItemReportController extends Controller
     public function show(Request $request, ItemReport $itemReport): Response
     {
         $this->authorize('view', $itemReport);
-        $itemReport->load(['reporter:id,name,email,phone', 'activities.user:id,name']);
+        $viewer = $request->user();
+        $isFinder = $itemReport->reporter_id === $viewer->getKey();
+        $itemReport->load('reporter:id,name,email,phone');
+
+        /** @var Collection<int, ItemClaim> $visibleClaims */
+        $visibleClaims = ItemClaim::query()
+            ->where('item_report_id', $itemReport->getKey())
+            ->when(! $isFinder, fn ($query) => $query->where('claimant_id', $viewer->getKey()))
+            ->with('claimant:id,name,email,phone')
+            ->latest()
+            ->get();
+        $myClaim = $isFinder ? null : $visibleClaims->first();
+
+        $activities = $itemReport->activities()
+            ->when(! $isFinder, fn ($query) => $query->where(function ($query) use ($viewer): void {
+                $query->where('action', '!=', 'claim_submitted')
+                    ->orWhere('user_id', $viewer->getKey());
+            }))
+            ->with('user:id,name')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
 
         return Inertia::render('lost-found/Show', [
             'report' => [
@@ -91,11 +117,17 @@ class ItemReportController extends Controller
                 'status' => $itemReport->status->value,
                 'photo_url' => $itemReport->photo_path === null ? null : route('lost-found.photo', $itemReport),
                 'reporter' => $itemReport->reporter->only(['id', 'name', 'email', 'phone']),
-                'activities' => $itemReport->activities->map(fn ($activity): array => [
+                'activities' => $activities->map(fn ($activity): array => [
                     'action' => $activity->action,
                     'created_at' => $activity->created_at?->toIso8601String(),
                     'user_name' => $activity->user?->name,
                 ])->values(),
+                'can_claim' => $viewer->can('claim', $itemReport),
+                'can_manage_claims' => $isFinder && $itemReport->type === ItemReportType::Found,
+                'can_mark_returned' => $viewer->can('markReturned', $itemReport)
+                    && $visibleClaims->contains(fn (ItemClaim $claim): bool => $claim->status === ItemClaimStatus::Pending),
+                'my_claim' => $myClaim === null ? null : $this->claimPayload($myClaim),
+                'claims' => $isFinder ? $visibleClaims->map(fn (ItemClaim $claim): array => $this->claimPayload($claim))->values() : [],
                 'can_edit' => $request->user()->can('update', $itemReport),
                 'can_close' => $request->user()->can('close', $itemReport)
                     && $itemReport->type === ItemReportType::Lost,
@@ -139,6 +171,42 @@ class ItemReportController extends Controller
         $service->closeLost($request->user(), $itemReport);
 
         return to_route('lost-found.show', $itemReport)->with('status', 'Lost-item report closed.');
+    }
+
+    public function storeClaim(
+        StoreItemClaimRequest $request,
+        ItemReport $itemReport,
+        ItemReportService $service,
+    ): RedirectResponse {
+        $this->authorize('claim', $itemReport);
+        $service->submitClaim($request->user(), $itemReport, $request->validated('message'));
+
+        return to_route('lost-found.show', $itemReport)->with('status', 'Claim submitted. Meet the finder in person to prove ownership.');
+    }
+
+    public function markReturned(
+        MarkItemReturnedRequest $request,
+        ItemReport $itemReport,
+        ItemReportService $service,
+    ): RedirectResponse {
+        $this->authorize('markReturned', $itemReport);
+        $service->markReturned($request->user(), $itemReport, (int) $request->validated('claim_id'));
+
+        return to_route('lost-found.show', $itemReport)->with('status', 'Item marked as returned.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function claimPayload(ItemClaim $claim): array
+    {
+        return [
+            'id' => $claim->id,
+            'message' => $claim->message,
+            'status' => $claim->status->value,
+            'created_at' => $claim->created_at->toIso8601String(),
+            'claimant' => $claim->claimant->only(['id', 'name', 'email', 'phone']),
+        ];
     }
 
     /**

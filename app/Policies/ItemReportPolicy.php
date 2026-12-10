@@ -45,4 +45,21 @@ class ItemReportPolicy
         return $user->role === Role::Admin
             || $itemReport->reporter_id === $user->getKey();
     }
+
+    public function claim(User $user, ItemReport $itemReport): bool
+    {
+        return $user->is_active
+            && $itemReport->type === ItemReportType::Found
+            && $itemReport->status === ItemReportStatus::Open
+            && $itemReport->reporter_id !== $user->getKey()
+            && ! $itemReport->claims()->where('claimant_id', $user->getKey())->exists();
+    }
+
+    public function markReturned(User $user, ItemReport $itemReport): bool
+    {
+        return $user->is_active
+            && $itemReport->reporter_id === $user->getKey()
+            && $itemReport->type === ItemReportType::Found
+            && $itemReport->status === ItemReportStatus::Open;
+    }
 }

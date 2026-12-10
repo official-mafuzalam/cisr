@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+
+interface ItemClaim {
+    id: number;
+    message: string;
+    status: string;
+    created_at: string;
+    claimant: { id: number; name: string; email: string; phone: string | null };
+}
 
 interface ItemReport {
     id: number;
@@ -13,8 +21,13 @@ interface ItemReport {
     location: string;
     status: string;
     photo_url: string | null;
-    reporter: { name: string; email: string; phone: string | null };
+    reporter: { id: number; name: string; email: string; phone: string | null };
     activities: { action: string; created_at: string | null; user_name: string | null }[];
+    can_claim: boolean;
+    can_manage_claims: boolean;
+    can_mark_returned: boolean;
+    my_claim: ItemClaim | null;
+    claims: ItemClaim[];
     can_edit: boolean;
     can_close: boolean;
 }
@@ -24,10 +37,27 @@ const props = defineProps<{
     statusMessage: string | null;
 }>();
 
+const claimForm = useForm<{ message: string; claim?: string }>({ message: '' });
+const returnForm = useForm<{ claim_id: number | null; report?: string }>({ claim_id: null });
+
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Lost & Found', href: '/lost-found' },
     { title: props.report.title, href: route('lost-found.show', { itemReport: props.report.id }) },
 ];
+
+const submitClaim = () => {
+    claimForm.post(route('lost-found.claims.store', { itemReport: props.report.id }), {
+        preserveScroll: true,
+        onSuccess: () => claimForm.reset(),
+    });
+};
+
+const markReturned = (claim: ItemClaim) => {
+    if (window.confirm(`Confirm that you met ${claim.claimant.name}, verified ownership in person, and handed over the item?`)) {
+        returnForm.claim_id = claim.id;
+        returnForm.post(route('lost-found.return', { itemReport: props.report.id }), { preserveScroll: true });
+    }
+};
 
 const closeLostReport = () => {
     if (window.confirm('Close this lost-item report?')) {
@@ -105,13 +135,84 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
                             </dd>
                         </div>
                     </dl>
-
-                    <p v-if="report.type === 'found' && report.status === 'open'" class="rounded-md border p-3 text-sm text-muted-foreground">
-                        Arrange an in-person meeting with the finder and prove ownership before taking the item. The in-app claim request flow is the
-                        next implementation batch.
-                    </p>
                 </div>
             </article>
+
+            <section
+                v-if="report.type === 'found' && (report.status === 'open' || report.my_claim || report.can_manage_claims)"
+                class="rounded-lg border p-5"
+            >
+                <h2 class="mb-2 font-semibold">{{ report.status === 'open' ? 'Claim this item' : 'Claim history' }}</h2>
+                <p v-if="report.status === 'open'" class="mb-4 text-sm text-muted-foreground">
+                    Claims are visible only to you and the finder. Do not include sensitive identity documents or numbers. Ownership must be verified
+                    in person before handover.
+                </p>
+
+                <p v-if="returnForm.errors.claim_id || returnForm.errors.report" role="alert" class="mb-3 text-sm text-destructive">
+                    {{ returnForm.errors.claim_id || returnForm.errors.report }}
+                </p>
+
+                <form v-if="report.can_claim" class="grid gap-3" @submit.prevent="submitClaim">
+                    <label for="claim-message" class="text-sm font-medium">Why do you believe this item is yours?</label>
+                    <textarea
+                        id="claim-message"
+                        v-model="claimForm.message"
+                        required
+                        minlength="10"
+                        maxlength="1000"
+                        rows="4"
+                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        placeholder="Describe identifying details you can verify with the finder."
+                    />
+                    <p v-if="claimForm.errors.message" class="text-sm text-destructive">{{ claimForm.errors.message }}</p>
+                    <p v-if="claimForm.errors.claim" role="alert" class="text-sm text-destructive">{{ claimForm.errors.claim }}</p>
+                    <button
+                        type="submit"
+                        :disabled="claimForm.processing"
+                        class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                    >
+                        Submit claim
+                    </button>
+                </form>
+
+                <div v-else-if="report.my_claim" class="rounded-md bg-muted/50 p-4 text-sm">
+                    <p class="font-medium capitalize">Your claim: {{ report.my_claim.status.replace('_', ' ') }}</p>
+                    <p class="mt-2 whitespace-pre-wrap text-muted-foreground">{{ report.my_claim.message }}</p>
+                    <p class="mt-2 text-xs text-muted-foreground">Contact the finder to arrange in-person ownership verification.</p>
+                </div>
+                <p v-else-if="!report.can_manage_claims" class="text-sm text-muted-foreground">You cannot submit a claim for this report.</p>
+
+                <div v-if="report.can_manage_claims" class="mt-5 border-t pt-4">
+                    <h3 class="mb-3 text-sm font-semibold">Submitted claims</h3>
+                    <p v-if="report.claims.length === 0" class="text-sm text-muted-foreground">No one has claimed this item yet.</p>
+                    <ul v-else class="grid gap-3">
+                        <li v-for="claim in report.claims" :key="claim.id" class="grid gap-3 rounded-md bg-muted/50 p-4 sm:grid-cols-[1fr_auto]">
+                            <div class="grid gap-1 text-sm">
+                                <p class="font-medium">
+                                    {{ claim.claimant.name }} · <span class="capitalize">{{ claim.status.replace('_', ' ') }}</span>
+                                </p>
+                                <p class="whitespace-pre-wrap">{{ claim.message }}</p>
+                                <p>
+                                    <a class="text-primary underline" :href="`mailto:${claim.claimant.email}`">{{ claim.claimant.email }}</a>
+                                    <a v-if="claim.claimant.phone" class="ml-3 text-primary underline" :href="`tel:${claim.claimant.phone}`">
+                                        {{ claim.claimant.phone }}
+                                    </a>
+                                </p>
+                                <p class="text-xs text-muted-foreground">Submitted {{ formatTimestamp(claim.created_at) }}</p>
+                            </div>
+                            <button
+                                v-if="report.can_mark_returned && claim.status === 'pending'"
+                                type="button"
+                                :disabled="returnForm.processing"
+                                class="h-fit rounded-md border px-3 py-2 text-sm"
+                                @click="markReturned(claim)"
+                            >
+                                Confirm handover
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </section>
 
             <section class="rounded-lg border p-5">
                 <h2 class="mb-3 font-semibold">Report history</h2>

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\ItemClaimStatus;
 use App\Enums\ItemReportStatus;
 use App\Enums\ItemReportType;
 use App\Enums\Role;
+use App\Models\ItemClaim;
 use App\Models\ItemReport;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -119,6 +121,76 @@ class ItemReportService
             $lockedReport->activities()->create([
                 'user_id' => $actor->getKey(),
                 'action' => 'closed',
+            ]);
+        });
+    }
+
+    public function submitClaim(User $claimant, ItemReport $itemReport, string $message): ItemClaim
+    {
+        return DB::transaction(function () use ($claimant, $itemReport, $message): ItemClaim {
+            $lockedReport = ItemReport::query()->lockForUpdate()->findOrFail($itemReport->getKey());
+
+            if (
+                ! $claimant->is_active
+                || $lockedReport->type !== ItemReportType::Found
+                || $lockedReport->status !== ItemReportStatus::Open
+                || $lockedReport->reporter_id === $claimant->getKey()
+            ) {
+                throw ValidationException::withMessages(['claim' => 'This found item cannot be claimed.']);
+            }
+
+            if ($lockedReport->claims()->where('claimant_id', $claimant->getKey())->exists()) {
+                throw ValidationException::withMessages(['claim' => 'You have already submitted a claim for this item.']);
+            }
+
+            $claim = $lockedReport->claims()->create([
+                'claimant_id' => $claimant->getKey(),
+                'message' => $message,
+                'status' => ItemClaimStatus::Pending,
+            ]);
+            $lockedReport->activities()->create([
+                'user_id' => $claimant->getKey(),
+                'action' => 'claim_submitted',
+            ]);
+
+            return $claim;
+        });
+    }
+
+    public function markReturned(User $finder, ItemReport $itemReport, int $claimId): void
+    {
+        DB::transaction(function () use ($finder, $itemReport, $claimId): void {
+            $lockedReport = ItemReport::query()->lockForUpdate()->findOrFail($itemReport->getKey());
+
+            if (
+                ! $finder->is_active
+                || $lockedReport->reporter_id !== $finder->getKey()
+                || $lockedReport->type !== ItemReportType::Found
+                || $lockedReport->status !== ItemReportStatus::Open
+            ) {
+                throw ValidationException::withMessages(['report' => 'Only the finder can close an open found-item report.']);
+            }
+
+            $claim = ItemClaim::query()
+                ->where('item_report_id', $lockedReport->getKey())
+                ->whereKey($claimId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($claim === null || $claim->status !== ItemClaimStatus::Pending) {
+                throw ValidationException::withMessages(['claim_id' => 'Choose a pending claim for this found item.']);
+            }
+
+            $claim->update(['status' => ItemClaimStatus::Returned]);
+            ItemClaim::query()
+                ->where('item_report_id', $lockedReport->getKey())
+                ->whereKeyNot($claim->getKey())
+                ->where('status', ItemClaimStatus::Pending)
+                ->update(['status' => ItemClaimStatus::NotSelected]);
+            $lockedReport->update(['status' => ItemReportStatus::Returned]);
+            $lockedReport->activities()->create([
+                'user_id' => $finder->getKey(),
+                'action' => 'returned',
             ]);
         });
     }

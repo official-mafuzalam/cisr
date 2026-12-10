@@ -48,6 +48,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('lost-found/{itemReport}', [ItemReportController::class, 'update'])->name('lost-found.update');
     Route::get('lost-found/{itemReport}/photo', [ItemReportPhotoController::class, 'show'])->name('lost-found.photo');
     Route::post('lost-found/{itemReport}/close', [ItemReportController::class, 'close'])->name('lost-found.close');
+    Route::post('lost-found/{itemReport}/claims', [ItemReportController::class, 'storeClaim'])->name('lost-found.claims.store');
+    Route::post('lost-found/{itemReport}/return', [ItemReportController::class, 'markReturned'])->name('lost-found.return');
     Route::get('lost-found/{itemReport}', [ItemReportController::class, 'show'])->name('lost-found.show');
 
     Route::get('requests', [ServiceRequestController::class, 'index'])->name('requests.index');
