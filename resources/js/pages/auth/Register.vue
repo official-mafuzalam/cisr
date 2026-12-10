@@ -33,19 +33,19 @@ const submit = () => {
             <div class="grid gap-6">
                 <div class="grid gap-2">
                     <Label for="name">Name</Label>
-                    <Input id="name" type="text" required autofocus tabindex="1" autocomplete="name" v-model="form.name" placeholder="Full name" />
+                    <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" placeholder="Full name" />
                     <InputError :message="form.errors.name" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="email">Email address</Label>
-                    <Input id="email" type="email" required tabindex="2" autocomplete="email" v-model="form.email" placeholder="email@example.com" />
+                    <Input id="email" type="email" required :tabindex="2" autocomplete="email" v-model="form.email" placeholder="email@example.com" />
                     <InputError :message="form.errors.email" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="university_id">University ID</Label>
-                    <Input id="university_id" type="text" required tabindex="3" v-model="form.university_id" placeholder="Student or employee ID" />
+                    <Input id="university_id" type="text" required :tabindex="3" v-model="form.university_id" placeholder="Student or employee ID" />
                     <InputError :message="form.errors.university_id" />
                 </div>
 
@@ -55,8 +55,8 @@ const submit = () => {
                         id="requester_type"
                         v-model="form.requester_type"
                         required
-                        tabindex="4"
-                        class="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                        :tabindex="4"
+                        class="focus-visible:outline-hidden flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                         <option value="student">Student</option>
                         <option value="faculty">Faculty</option>
@@ -67,7 +67,7 @@ const submit = () => {
 
                 <div class="grid gap-2">
                     <Label for="phone">Phone (optional)</Label>
-                    <Input id="phone" type="tel" tabindex="5" autocomplete="tel" v-model="form.phone" placeholder="Phone number" />
+                    <Input id="phone" type="tel" :tabindex="5" autocomplete="tel" v-model="form.phone" placeholder="Phone number" />
                     <InputError :message="form.errors.phone" />
                 </div>
 
@@ -77,7 +77,7 @@ const submit = () => {
                         id="password"
                         type="password"
                         required
-                        tabindex="6"
+                        :tabindex="6"
                         autocomplete="new-password"
                         v-model="form.password"
                         placeholder="At least 8 characters, including a letter and number"
@@ -91,7 +91,7 @@ const submit = () => {
                         id="password_confirmation"
                         type="password"
                         required
-                        tabindex="7"
+                        :tabindex="7"
                         autocomplete="new-password"
                         v-model="form.password_confirmation"
                         placeholder="Confirm password"
@@ -99,7 +99,7 @@ const submit = () => {
                     <InputError :message="form.errors.password_confirmation" />
                 </div>
 
-                <Button type="submit" class="mt-2 w-full" tabindex="8" :disabled="form.processing">
+                <Button type="submit" class="mt-2 w-full" :tabindex="8" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Create account
                 </Button>
@@ -107,7 +107,7 @@ const submit = () => {
 
             <div class="text-center text-sm text-muted-foreground">
                 Already have an account?
-                <TextLink :href="route('login')" class="underline underline-offset-4" tabindex="9">Log in</TextLink>
+                <TextLink :href="route('login')" class="underline underline-offset-4" :tabindex="9">Log in</TextLink>
             </div>
         </form>
     </AuthBase>
