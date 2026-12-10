@@ -1,6 +1,6 @@
-# Campus Issue & Service Request System – System Design
+# Historical Design — Campus Issue & Service Request System
 
-> Historical design only: the current application has pivoted to Campus Lost & Found. See [the active Lost & Found design](./Campus%20Lost%20%26%20Found%20System%20-%20Design.md).
+> **Status: Superseded and retained for historical reference.** This proposal describes the former issue/service-request product, not the current application design. Do not use its API, roles, schema, technology choices, or roadmap as current requirements. See [the active Lost & Found system design](./Campus%20Lost%20%26%20Found%20System%20-%20Design.md) and [implementation plan](./Campus%20Lost%20%26%20Found%20Implementation%20Plan.md).
 
 Dec 10, 2026 · @Mafuz Alam
 
