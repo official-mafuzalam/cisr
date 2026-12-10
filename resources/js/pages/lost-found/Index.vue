@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { CalendarDays, MapPin, PackageSearch } from 'lucide-vue-next';
 
 interface Option {
     value: string;
@@ -79,91 +81,116 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Lost & Found" />
 
-        <main class="flex flex-col gap-6 p-4 md:p-6">
-            <header class="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-semibold">Campus Lost & Found</h1>
-                    <p class="text-sm text-muted-foreground">Browse lost and found item reports from the campus community.</p>
-                </div>
-                <Link :href="route('lost-found.create')" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-                    Report an item
-                </Link>
-            </header>
+        <main class="page-shell">
+            <PageHeading
+                title="Browse campus items"
+                description="Search lost and found reports shared by your university community."
+                eyebrow="Lost & Found board"
+            >
+                <template #actions>
+                    <Link
+                        :href="route('lost-found.create')"
+                        class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+                    >
+                        Report an item
+                    </Link>
+                </template>
+            </PageHeading>
 
-            <form class="grid gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-5" @submit.prevent="search">
+            <form
+                class="page-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto]"
+                @submit.prevent="search"
+            >
+                <label class="sr-only" for="report-search">Search items</label>
                 <input
+                    id="report-search"
                     name="q"
                     type="search"
                     :value="filters.q"
                     maxlength="100"
-                    placeholder="Search reports"
-                    class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    placeholder="Item, detail, or place"
+                    aria-label="Search item reports"
+                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                 />
+                <label class="sr-only" for="report-type">Report type</label>
                 <select
+                    id="report-type"
                     :value="filters.type ?? ''"
-                    class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('type', $event)"
                 >
-                    <option value="">All report types</option>
+                    <option value="">All types</option>
                     <option v-for="type in types" :key="type.value" :value="type.value">{{ type.label }}</option>
                 </select>
+                <label class="sr-only" for="report-category">Category</label>
                 <select
+                    id="report-category"
                     :value="filters.category ?? ''"
-                    class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('category', $event)"
                 >
                     <option value="">All categories</option>
                     <option v-for="category in categories" :key="category.value" :value="category.value">{{ category.label }}</option>
                 </select>
+                <label class="sr-only" for="report-status">Status</label>
                 <select
+                    id="report-status"
                     :value="filters.status"
-                    class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('status', $event)"
                 >
                     <option v-for="status in statuses" :key="status.value" :value="status.value">{{ status.label }}</option>
                 </select>
-                <button class="h-10 rounded-md border px-4 text-sm">Search</button>
+                <button class="h-11 rounded-xl border border-border bg-card px-5 text-sm font-semibold hover:bg-muted">Search</button>
             </form>
 
-            <p v-if="reports.total === 0" class="rounded-lg border p-8 text-center text-sm text-muted-foreground">
-                No item reports match these filters.
-            </p>
+            <section v-if="reports.total === 0" class="page-card flex flex-col items-center px-6 py-14 text-center">
+                <span class="flex size-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                    <PackageSearch class="size-7" aria-hidden="true" />
+                </span>
+                <h2 class="mt-4 text-lg font-semibold">No reports match your search</h2>
+                <p class="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                    Try a different keyword or filter, or publish a report to help someone on campus.
+                </p>
+                <Link :href="route('lost-found.create')" class="mt-5 text-sm font-semibold text-primary hover:underline">Create a report</Link>
+            </section>
 
-            <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <article v-for="report in reports.data" :key="report.id" class="overflow-hidden rounded-lg border">
-                    <Link :href="route('lost-found.show', { itemReport: report.id })" class="block">
-                        <img v-if="report.photo_url" :src="report.photo_url" :alt="report.title" class="h-48 w-full object-cover" />
-                        <div class="flex flex-col gap-3 p-4">
+            <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <article
+                    v-for="report in reports.data"
+                    :key="report.id"
+                    class="page-card group overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                    <Link :href="route('lost-found.show', { itemReport: report.id })" class="block h-full">
+                        <img v-if="report.photo_url" :src="report.photo_url" :alt="report.title" class="h-52 w-full bg-muted object-cover" />
+                        <div v-else class="flex h-52 flex-col items-center justify-center gap-3 bg-muted/70 text-muted-foreground">
+                            <PackageSearch class="size-8" aria-hidden="true" />
+                            <span class="text-xs font-medium">No photo provided</span>
+                        </div>
+                        <div class="flex flex-col gap-4 p-5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">{{ report.type }}</span>
-                                <span class="text-xs capitalize text-muted-foreground">{{ report.status }}</span>
+                                <span
+                                    class="rounded-full px-3 py-1 text-xs font-semibold capitalize"
+                                    :class="report.type === 'found' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'"
+                                >
+                                    {{ report.type }} item
+                                </span>
+                                <span class="text-xs font-medium capitalize text-muted-foreground">{{ report.status }}</span>
                             </div>
-                            <div>
-                                <h2 class="font-semibold">{{ report.title }}</h2>
-                                <p class="mt-1 line-clamp-3 text-sm text-muted-foreground">{{ report.description }}</p>
+                            <div class="flex-1">
+                                <h2 class="text-lg font-semibold tracking-tight group-hover:text-primary">{{ report.title }}</h2>
+                                <p class="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{{ report.description }}</p>
                             </div>
-                            <dl class="grid gap-1 text-xs text-muted-foreground">
-                                <div>
-                                    <dt class="inline font-medium">Category:</dt>
-                                    <dd class="inline capitalize">{{ report.category.replace('_', ' ') }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="inline font-medium">Location:</dt>
-                                    <dd class="inline">{{ report.location }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="inline font-medium">Date:</dt>
-                                    <dd class="inline">{{ formatDate(report.occurred_on) }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="inline font-medium">Contact:</dt>
-                                    <dd class="inline">{{ report.reporter.email }}</dd>
-                                </div>
-                                <div v-if="report.reporter.phone">
-                                    <dt class="inline font-medium">Phone:</dt>
-                                    <dd class="inline">{{ report.reporter.phone }}</dd>
-                                </div>
-                            </dl>
+                            <div class="grid gap-2 border-t pt-4 text-xs text-muted-foreground">
+                                <p class="flex items-center gap-2">
+                                    <MapPin class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ report.location }}
+                                </p>
+                                <p class="flex items-center gap-2">
+                                    <CalendarDays class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ formatDate(report.occurred_on) }}
+                                    <span class="ml-auto capitalize">{{ report.category.replace('_', ' ') }}</span>
+                                </p>
+                                <p class="truncate pt-1 text-[11px]">Contact: {{ report.reporter.email }}</p>
+                            </div>
                         </div>
                     </Link>
                 </article>

@@ -105,14 +105,19 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="request.ticket_no" />
 
-        <main class="mx-auto grid w-full max-w-6xl gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+        <main class="page-shell page-shell--wide grid w-full gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
             <section class="flex flex-col gap-5">
-                <p v-if="status" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">{{ status }}</p>
-                <header class="rounded-lg border p-5">
+                <p
+                    v-if="status"
+                    class="rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200"
+                >
+                    {{ status }}
+                </p>
+                <header class="page-card p-5 md:p-7">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p class="text-sm text-muted-foreground">{{ request.ticket_no }}</p>
-                            <h1 class="mt-1 text-2xl font-semibold">{{ request.title }}</h1>
+                            <h1 class="mt-1 font-serif text-3xl font-semibold tracking-tight">{{ request.title }}</h1>
                         </div>
                         <div class="flex gap-2 text-sm">
                             <span class="rounded-full border px-3 py-1 capitalize">{{ request.status.replaceAll('_', ' ') }}</span>
@@ -122,7 +127,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                     <p class="mt-5 whitespace-pre-wrap text-sm leading-6">{{ request.description }}</p>
                 </header>
 
-                <section class="rounded-lg border p-5">
+                <section class="page-card p-5">
                     <h2 class="font-semibold">Attachments</h2>
                     <ul v-if="request.attachments.length" class="mt-3 divide-y">
                         <li v-for="attachment in request.attachments" :key="attachment.id" class="py-2">
@@ -135,7 +140,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                     <p v-else class="mt-2 text-sm text-muted-foreground">No attachments.</p>
                 </section>
 
-                <section class="rounded-lg border p-5">
+                <section class="page-card p-5">
                     <h2 class="font-semibold">Comments</h2>
                     <ul v-if="request.comments.length" class="mt-3 divide-y">
                         <li v-for="comment in request.comments" :key="comment.id" class="py-3">
@@ -173,7 +178,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                     </form>
                 </section>
 
-                <section class="rounded-lg border p-5">
+                <section class="page-card p-5">
                     <h2 class="font-semibold">Activity</h2>
                     <ol class="mt-3 divide-y">
                         <li v-for="activity in request.activities" :key="activity.id" class="py-3">
@@ -190,7 +195,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
             </section>
 
             <aside class="flex flex-col gap-5">
-                <section class="rounded-lg border p-5">
+                <section class="page-card p-5">
                     <h2 class="font-semibold">Request details</h2>
                     <dl class="mt-3 space-y-3 text-sm">
                         <div>
@@ -224,7 +229,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                     </dl>
                 </section>
 
-                <section v-if="request.can_cancel" class="rounded-lg border border-destructive/40 p-5">
+                <section v-if="request.can_cancel" class="page-card border-destructive/40 p-5">
                     <h2 class="font-semibold">Cancel request</h2>
                     <p class="mt-2 text-sm text-muted-foreground">This is available while the request is pending or assigned.</p>
                     <InputError :message="cancelError" />
@@ -236,7 +241,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                     </button>
                 </section>
 
-                <section v-if="request.can_edit" class="rounded-lg border p-5">
+                <section v-if="request.can_edit" class="page-card p-5">
                     <h2 class="font-semibold">Edit pending request</h2>
                     <form class="mt-4 flex flex-col gap-4" @submit.prevent="update">
                         <div class="grid gap-2">

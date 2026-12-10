@@ -20,13 +20,19 @@ This is the active plan for the product scope confirmed on 2026-12-10. The earli
 
 ## Status
 
-| Phase | Status | Exit criteria |
-| --- | --- | --- |
-| 0. Product pivot and design | Complete | Lost & Found scope and claim/return rules recorded in the active design. |
-| 1. Reports | Implemented | Authenticated users can create, browse, search, filter, view, and edit reports; owners can close lost reports; private photos require signed-in access. |
-| 2. Claims and return | Implemented | Claim details are private to the claimant and finder; only the finder can mark a found report returned after handover; claim and return tests pass. |
-| 3. Notifications and administration | Implemented | Queued email updates cover claims and outcomes; admins can reversibly hide/restore reports; private claim details remain restricted. |
-| 4. Retire old workflows and release | Pending | Old request UI is removed from the active product without destructive data loss; full tests, build, accessibility, and deployment checks pass. |
+| Phase                               | Status      | Exit criteria                                                                                                                                           |
+| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. Product pivot and design         | Complete    | Lost & Found scope and claim/return rules recorded in the active design.                                                                                |
+| 1. Reports                          | Implemented | Authenticated users can create, browse, search, filter, view, and edit reports; owners can close lost reports; private photos require signed-in access. |
+| 2. Claims and return                | Implemented | Claim details are private to the claimant and finder; only the finder can mark a found report returned after handover; claim and return tests pass.     |
+| 3. Notifications and administration | Implemented | Queued email updates cover claims and outcomes; admins can reversibly hide/restore reports; private claim details remain restricted.                    |
+| 4. Retire old workflows and release | Pending     | Old request UI is removed from the active product without destructive data loss; full tests, build, accessibility, and deployment checks pass.          |
+
+## UI/UX refresh
+
+| Batch                          | Status      | Exit criteria                                                                                                                                                                                |
+| ------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| University-wide visual refresh | Complete    | Shared campus theme, page structure, responsive layouts, and accessible contrast are applied across public, authenticated, admin, settings, and retained legacy pages; frontend checks pass. |
 
 ## Implementation sequence
 

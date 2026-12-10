@@ -30,7 +30,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
                         <Link :href="route('dashboard')">
-                            <AppLogo />
+                            <AppLogo variant="sidebar" />
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -75,16 +75,22 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="report.title" />
 
-        <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
-            <p v-if="statusMessage" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">
+        <main class="page-shell page-shell--narrow">
+            <p
+                v-if="statusMessage"
+                class="rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200"
+            >
                 {{ statusMessage }}
             </p>
-            <p v-if="report.is_moderated" class="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm">
+            <p
+                v-if="report.is_moderated"
+                class="rounded-xl border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
+            >
                 This report is hidden pending administrative review. New claims and handovers are paused.
                 <span v-if="report.moderation_reason" class="mt-1 block">Review note: {{ report.moderation_reason }}</span>
             </p>
 
-            <article class="overflow-hidden rounded-lg border">
+            <article class="page-card overflow-hidden">
                 <img v-if="report.photo_url" :src="report.photo_url" :alt="report.title" class="max-h-[28rem] w-full bg-muted object-contain" />
                 <div class="flex flex-col gap-5 p-5">
                     <header class="flex flex-wrap items-start justify-between gap-3">
@@ -93,7 +99,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
                                 <span class="rounded-full bg-muted px-2.5 py-1 font-medium capitalize">{{ report.type }} item</span>
                                 <span class="rounded-full bg-muted px-2.5 py-1 capitalize">{{ report.status }}</span>
                             </div>
-                            <h1 class="text-2xl font-semibold">{{ report.title }}</h1>
+                            <h1 class="font-serif text-3xl font-semibold tracking-tight">{{ report.title }}</h1>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <Link
@@ -111,7 +117,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
 
                     <p class="whitespace-pre-wrap text-sm leading-6">{{ report.description }}</p>
 
-                    <dl class="grid gap-3 rounded-md bg-muted/50 p-4 text-sm sm:grid-cols-2">
+                    <dl class="grid gap-3 rounded-2xl bg-muted/60 p-4 text-sm sm:grid-cols-2 md:p-5">
                         <div>
                             <dt class="font-medium">Category</dt>
                             <dd class="capitalize text-muted-foreground">{{ report.category.replace('_', ' ') }}</dd>
@@ -146,7 +152,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
 
             <section
                 v-if="report.type === 'found' && (report.status === 'open' || report.my_claim || report.can_manage_claims)"
-                class="rounded-lg border p-5"
+                class="page-card p-5 md:p-6"
             >
                 <h2 class="mb-2 font-semibold">{{ report.status === 'open' ? 'Claim this item' : 'Claim history' }}</h2>
                 <p v-if="report.status === 'open'" class="mb-4 text-sm text-muted-foreground">
@@ -181,7 +187,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
                     </button>
                 </form>
 
-                <div v-else-if="report.my_claim" class="rounded-md bg-muted/50 p-4 text-sm">
+                <div v-else-if="report.my_claim" class="rounded-2xl bg-muted/60 p-4 text-sm">
                     <p class="font-medium capitalize">Your claim: {{ report.my_claim.status.replace('_', ' ') }}</p>
                     <p class="mt-2 whitespace-pre-wrap text-muted-foreground">{{ report.my_claim.message }}</p>
                     <p class="mt-2 text-xs text-muted-foreground">Contact the finder to arrange in-person ownership verification.</p>
@@ -192,7 +198,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
                     <h3 class="mb-3 text-sm font-semibold">Submitted claims</h3>
                     <p v-if="report.claims.length === 0" class="text-sm text-muted-foreground">No one has claimed this item yet.</p>
                     <ul v-else class="grid gap-3">
-                        <li v-for="claim in report.claims" :key="claim.id" class="grid gap-3 rounded-md bg-muted/50 p-4 sm:grid-cols-[1fr_auto]">
+                        <li v-for="claim in report.claims" :key="claim.id" class="grid gap-3 rounded-2xl bg-muted/60 p-4 sm:grid-cols-[1fr_auto]">
                             <div class="grid gap-1 text-sm">
                                 <p class="font-medium">
                                     {{ claim.claimant.name }} · <span class="capitalize">{{ claim.status.replace('_', ' ') }}</span>
@@ -220,7 +226,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
                 </div>
             </section>
 
-            <section class="rounded-lg border p-5">
+            <section class="page-card p-5 md:p-6">
                 <h2 class="mb-3 font-semibold">Report history</h2>
                 <ol class="grid gap-3">
                     <li v-for="(activity, index) in report.activities" :key="`${activity.action}-${index}`" class="border-l-2 pl-3 text-sm">

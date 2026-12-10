@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
@@ -161,43 +162,42 @@ const goToPage = (pageNumber: number) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="resourceNames[resource]" />
 
-        <main class="flex flex-col gap-6 p-4 md:p-6">
-            <header>
-                <h1 class="text-2xl font-semibold">Master data</h1>
-                <p class="text-sm text-muted-foreground">{{ resourceDescriptions[resource] }}</p>
-            </header>
+        <main class="page-shell">
+            <PageHeading eyebrow="Administration" :title="resourceNames[resource]" :description="resourceDescriptions[resource]" />
 
             <nav class="flex flex-wrap gap-2 border-b pb-3" aria-label="Master data sections">
                 <Link
                     :href="route('admin.departments.index')"
-                    class="rounded-md px-3 py-2 text-sm"
+                    class="rounded-xl px-3 py-2 text-sm font-medium"
                     :class="resource === 'departments' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'"
                 >
                     Departments
                 </Link>
                 <Link
                     :href="route('admin.categories.index')"
-                    class="rounded-md px-3 py-2 text-sm"
+                    class="rounded-xl px-3 py-2 text-sm font-medium"
                     :class="resource === 'categories' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'"
                 >
                     Categories
                 </Link>
                 <Link
                     :href="route('admin.locations.index')"
-                    class="rounded-md px-3 py-2 text-sm"
+                    class="rounded-xl px-3 py-2 text-sm font-medium"
                     :class="resource === 'locations' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'"
                 >
                     Locations
                 </Link>
             </nav>
 
-            <p v-if="status" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">{{ status }}</p>
-            <p v-if="warning" class="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm">{{ warning }}</p>
+            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm">{{ status }}</p>
+            <p v-if="warning" class="rounded-xl border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+                {{ warning }}
+            </p>
             <p v-if="page.props.errors?.master_data" class="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
                 {{ page.props.errors.master_data }}
             </p>
 
-            <section class="rounded-lg border p-4">
+            <section class="page-card p-5 md:p-6">
                 <h2 class="mb-4 text-lg font-medium">Add {{ singularResourceNames[resource] }}</h2>
                 <form class="grid gap-4 md:grid-cols-2" @submit.prevent="createRecord">
                     <label class="grid gap-1 text-sm">
@@ -315,7 +315,7 @@ const goToPage = (pageNumber: number) => {
                 </form>
             </section>
 
-            <section v-if="editingRecord" class="rounded-lg border p-4">
+            <section v-if="editingRecord" class="page-card p-5 md:p-6">
                 <div class="mb-4 flex items-center justify-between gap-3">
                     <h2 class="text-lg font-medium">Edit {{ editingRecord.name }}</h2>
                     <button class="text-sm underline" @click="editingRecord = null">Cancel</button>
@@ -440,7 +440,7 @@ const goToPage = (pageNumber: number) => {
                 <h2 class="text-lg font-medium">
                     {{ resourceNames[resource] }} <span class="text-sm text-muted-foreground">({{ records.total }})</span>
                 </h2>
-                <div class="overflow-x-auto rounded-lg border">
+                <div class="page-card overflow-x-auto">
                     <table class="w-full min-w-[760px] text-left text-sm">
                         <thead class="bg-muted/50 text-muted-foreground">
                             <tr v-if="resource === 'departments'">

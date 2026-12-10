@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -63,13 +64,14 @@ const submit = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="editing ? 'Edit item report' : 'Report an item'" />
 
-        <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-            <header>
-                <h1 class="text-2xl font-semibold">{{ editing ? 'Edit item report' : 'Report a lost or found item' }}</h1>
-                <p class="text-sm text-muted-foreground">Your report and profile contact information will be visible to signed-in users.</p>
-            </header>
+        <main class="page-shell page-shell--narrow">
+            <PageHeading
+                :eyebrow="editing ? 'Update your listing' : 'Help the campus community'"
+                :title="editing ? 'Edit item report' : 'Report a lost or found item'"
+                description="Report details and your contact information are visible to signed-in university users."
+            />
 
-            <form class="flex flex-col gap-5 rounded-lg border p-5" @submit.prevent="submit">
+            <form class="page-card flex flex-col gap-5 p-5 md:p-7" @submit.prevent="submit">
                 <div class="grid gap-2">
                     <label for="type" class="text-sm font-medium">Report type</label>
                     <select
@@ -77,7 +79,7 @@ const submit = () => {
                         v-model="form.type"
                         required
                         :disabled="editing"
-                        class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                     >
                         <option v-for="type in types" :key="type.value" :value="type.value">{{ type.label }} item</option>
                     </select>
@@ -92,7 +94,7 @@ const submit = () => {
                         required
                         minlength="3"
                         maxlength="120"
-                        class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                         placeholder="e.g. Black water bottle"
                     />
                     <InputError :message="form.errors.title" />
@@ -100,7 +102,7 @@ const submit = () => {
 
                 <div class="grid gap-2">
                     <label for="category" class="text-sm font-medium">Category</label>
-                    <select id="category" v-model="form.category" required class="h-10 rounded-md border border-input bg-background px-3 text-sm">
+                    <select id="category" v-model="form.category" required class="h-11 rounded-xl border border-input bg-background px-3 text-sm">
                         <option v-for="category in categories" :key="category.value" :value="category.value">{{ category.label }}</option>
                     </select>
                     <InputError :message="form.errors.category" />
@@ -115,7 +117,7 @@ const submit = () => {
                         minlength="10"
                         maxlength="3000"
                         rows="5"
-                        class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        class="min-h-32 rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6"
                         placeholder="Describe the item. For found items, keep a unique identifying detail private so the owner can prove it in person."
                     />
                     <InputError :message="form.errors.description" />
@@ -128,7 +130,7 @@ const submit = () => {
                         v-model="form.occurred_on"
                         type="date"
                         required
-                        class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                     />
                     <InputError :message="form.errors.occurred_on" />
                 </div>
@@ -141,7 +143,7 @@ const submit = () => {
                         required
                         minlength="2"
                         maxlength="150"
-                        class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
                         placeholder="Building, floor, room, or nearby landmark"
                     />
                     <InputError :message="form.errors.location" />
@@ -149,25 +151,31 @@ const submit = () => {
 
                 <div class="grid gap-2">
                     <label for="photo" class="text-sm font-medium">Item photo (optional; JPG or PNG, max 5 MB)</label>
-                    <input id="photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" @change="selectPhoto" />
+                    <input
+                        id="photo"
+                        type="file"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        class="rounded-xl border border-dashed border-input bg-muted/40 p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:font-semibold file:text-primary-foreground"
+                        @change="selectPhoto"
+                    />
                     <InputError :message="form.errors.photo" />
                 </div>
 
-                <p class="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+                <p class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm leading-6 text-muted-foreground">
                     Your account email and phone number are shown with the report. Never post passwords, ID documents, or private identifying details.
                 </p>
 
                 <footer class="flex flex-wrap justify-end gap-3">
                     <Link
                         :href="report ? route('lost-found.show', { itemReport: report.id }) : route('lost-found.index')"
-                        class="rounded-md border px-4 py-2 text-sm"
+                        class="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium hover:bg-muted"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm disabled:opacity-50"
                     >
                         {{ form.processing ? 'Saving…' : editing ? 'Save changes' : 'Publish report' }}
                     </button>

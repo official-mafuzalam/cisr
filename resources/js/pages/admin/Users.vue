@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, SharedData, User } from '@/types';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
@@ -104,19 +105,27 @@ const goToPage = (pageNumber: number) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="User management" />
 
-        <main class="flex flex-col gap-6 p-4 md:p-6">
-            <header>
-                <h1 class="text-2xl font-semibold">User management</h1>
-                <p class="text-sm text-muted-foreground">Create accounts, assign roles and departments, and manage access.</p>
-            </header>
+        <main class="page-shell">
+            <PageHeading
+                eyebrow="Administration"
+                title="User management"
+                description="Create university accounts, assign roles and departments, and manage access."
+            />
 
-            <p v-if="status" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">{{ status }}</p>
-            <p v-if="warning" class="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm">{{ warning }}</p>
+            <p
+                v-if="status"
+                class="rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200"
+            >
+                {{ status }}
+            </p>
+            <p v-if="warning" class="rounded-xl border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+                {{ warning }}
+            </p>
             <p v-if="page.props.errors?.account" class="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
                 {{ page.props.errors.account }}
             </p>
 
-            <section class="rounded-lg border p-4">
+            <section class="page-card p-5 md:p-6">
                 <h2 class="mb-1 text-lg font-medium">Create an account</h2>
                 <p class="mb-4 text-sm text-muted-foreground">
                     After email delivery is configured, the user will receive password setup and verification links.
@@ -194,7 +203,7 @@ const goToPage = (pageNumber: number) => {
                 </form>
             </section>
 
-            <section v-if="editingUser" class="rounded-lg border p-4">
+            <section v-if="editingUser" class="page-card p-5 md:p-6">
                 <div class="mb-4 flex items-center justify-between gap-3">
                     <h2 class="text-lg font-medium">Edit {{ editingUser.name }}</h2>
                     <button class="text-sm underline" @click="editingUser = null">Cancel</button>
@@ -288,7 +297,7 @@ const goToPage = (pageNumber: number) => {
                     </form>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border">
+                <div class="page-card overflow-x-auto">
                     <table class="w-full min-w-[820px] text-left text-sm">
                         <thead class="bg-muted/50 text-muted-foreground">
                             <tr>

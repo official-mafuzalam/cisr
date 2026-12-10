@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
@@ -72,35 +73,40 @@ const goToPage = (pageNumber: number) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Lost & Found moderation" />
 
-        <main class="flex flex-col gap-6 p-4 md:p-6">
-            <header>
-                <h1 class="text-2xl font-semibold">Lost & Found moderation</h1>
-                <p class="text-sm text-muted-foreground">Hide inappropriate reports without deleting them. Hidden reports can be restored later.</p>
-            </header>
+        <main class="page-shell">
+            <PageHeading
+                eyebrow="Administration"
+                title="Report moderation"
+                description="Review reports and hide inappropriate listings without deleting their history."
+            />
 
-            <p v-if="status" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">{{ status }}</p>
+            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm">{{ status }}</p>
 
-            <form class="flex gap-2" @submit.prevent="applySearch">
+            <form class="page-card flex flex-wrap gap-2 p-4" @submit.prevent="applySearch">
                 <input
                     v-model="search.q"
                     type="search"
                     maxlength="100"
                     placeholder="Search reports or reporter email"
                     aria-label="Search reports or reporter email"
-                    class="h-10 w-full max-w-md rounded-md border border-input bg-background px-3 text-sm"
+                    class="h-11 w-full max-w-md rounded-xl border border-input bg-background px-3 text-sm"
                 />
-                <button class="h-10 rounded-md border px-4 text-sm">Search</button>
+                <button class="h-11 rounded-xl border border-border bg-card px-4 text-sm font-semibold hover:bg-muted">Search</button>
             </form>
 
             <section class="grid gap-4">
-                <article v-for="report in reports.data" :key="report.id" class="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_auto]">
+                <article v-for="report in reports.data" :key="report.id" class="page-card grid gap-4 p-4 md:grid-cols-[1fr_auto] md:p-6">
                     <div class="grid gap-2">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-lg font-medium">{{ report.title }}</h2>
                             <span class="rounded-full bg-muted px-2.5 py-1 text-xs capitalize">{{ report.type }} · {{ report.status }}</span>
                             <span
                                 class="rounded-full px-2.5 py-1 text-xs"
-                                :class="report.moderated_at ? 'bg-destructive/10 text-destructive' : 'bg-green-600/10 text-green-700'"
+                                :class="
+                                    report.moderated_at
+                                        ? 'bg-destructive/10 text-destructive'
+                                        : 'bg-emerald-600/10 text-emerald-800 dark:text-emerald-200'
+                                "
                             >
                                 {{ report.moderated_at ? 'Hidden' : 'Visible' }}
                             </span>
@@ -117,7 +123,11 @@ const goToPage = (pageNumber: number) => {
                         </p>
                         <a :href="route('lost-found.show', { itemReport: report.id })" class="w-fit text-sm text-primary underline"> View report </a>
 
-                        <form v-if="moderatingReportId === report.id" class="grid gap-2 rounded-md border p-3" @submit.prevent="hideReport(report)">
+                        <form
+                            v-if="moderatingReportId === report.id"
+                            class="grid gap-3 rounded-2xl border border-border bg-background p-4"
+                            @submit.prevent="hideReport(report)"
+                        >
                             <label :for="`reason-${report.id}`" class="text-sm font-medium">Reason for hiding this report</label>
                             <textarea
                                 :id="`reason-${report.id}`"
@@ -126,7 +136,7 @@ const goToPage = (pageNumber: number) => {
                                 minlength="5"
                                 maxlength="500"
                                 rows="3"
-                                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                class="min-h-28 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6"
                             />
                             <p v-if="moderationForm.errors.reason || moderationForm.errors.report" role="alert" class="text-sm text-destructive">
                                 {{ moderationForm.errors.reason || moderationForm.errors.report }}
@@ -134,11 +144,17 @@ const goToPage = (pageNumber: number) => {
                             <div class="flex gap-2">
                                 <button
                                     :disabled="moderationForm.processing"
-                                    class="rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                                    class="rounded-xl bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground disabled:opacity-50"
                                 >
                                     Hide report
                                 </button>
-                                <button type="button" class="rounded-md border px-3 py-2 text-sm" @click="moderatingReportId = null">Cancel</button>
+                                <button
+                                    type="button"
+                                    class="rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted"
+                                    @click="moderatingReportId = null"
+                                >
+                                    Cancel
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -147,7 +163,7 @@ const goToPage = (pageNumber: number) => {
                         <button
                             v-if="!report.moderated_at && moderatingReportId !== report.id"
                             type="button"
-                            class="rounded-md border px-3 py-2 text-sm"
+                            class="rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted"
                             @click="beginHide(report)"
                         >
                             Hide
@@ -155,7 +171,7 @@ const goToPage = (pageNumber: number) => {
                         <button
                             v-else-if="report.moderated_at"
                             type="button"
-                            class="rounded-md border px-3 py-2 text-sm"
+                            class="rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted"
                             @click="restoreReport(report)"
                         >
                             Restore
@@ -163,13 +179,13 @@ const goToPage = (pageNumber: number) => {
                     </div>
                 </article>
 
-                <p v-if="reports.data.length === 0" class="rounded-lg border p-8 text-center text-sm text-muted-foreground">No reports found.</p>
+                <p v-if="reports.data.length === 0" class="page-card p-8 text-center text-sm text-muted-foreground">No reports found.</p>
             </section>
 
             <nav v-if="reports.last_page > 1" class="flex items-center justify-between text-sm" aria-label="Report moderation pagination">
                 <button
                     :disabled="reports.current_page <= 1"
-                    class="rounded-md border px-3 py-2 disabled:opacity-50"
+                    class="rounded-xl border border-border bg-card px-3 py-2 font-medium hover:bg-muted disabled:opacity-50"
                     @click="goToPage(reports.current_page - 1)"
                 >
                     Previous
@@ -177,7 +193,7 @@ const goToPage = (pageNumber: number) => {
                 <span>Page {{ reports.current_page }} of {{ reports.last_page }} ({{ reports.total }} reports)</span>
                 <button
                     :disabled="reports.current_page >= reports.last_page"
-                    class="rounded-md border px-3 py-2 disabled:opacity-50"
+                    class="rounded-xl border border-border bg-card px-3 py-2 font-medium hover:bg-muted disabled:opacity-50"
                     @click="goToPage(reports.current_page + 1)"
                 >
                     Next

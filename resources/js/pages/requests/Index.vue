@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeading from '@/components/PageHeading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -61,33 +62,38 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleD
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Requests" />
 
-        <main class="flex flex-col gap-6 p-4 md:p-6">
-            <header class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 class="text-2xl font-semibold">Requests</h1>
-                    <p class="text-sm text-muted-foreground">Track campus issues and service requests.</p>
-                </div>
-                <Link :href="route('requests.create')" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-                    New request
-                </Link>
-            </header>
+        <main class="page-shell">
+            <PageHeading
+                eyebrow="Campus services"
+                title="Service request history"
+                description="Review requests and updates from campus support teams."
+            >
+                <template #actions>
+                    <Link
+                        :href="route('requests.create')"
+                        class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+                    >
+                        New request
+                    </Link>
+                </template>
+            </PageHeading>
 
-            <form class="flex flex-wrap gap-3" @submit.prevent="applyFilters">
+            <form class="page-card flex flex-wrap gap-3 p-4" @submit.prevent="applyFilters">
                 <input
                     v-model="filterForm.q"
                     type="search"
                     maxlength="100"
                     placeholder="Search ticket or title"
-                    class="h-10 min-w-56 rounded-md border border-input bg-background px-3 text-sm"
+                    class="h-11 min-w-56 rounded-xl border border-input bg-background px-3 text-sm"
                 />
-                <select v-model="filterForm.status" class="h-10 rounded-md border border-input bg-background px-3 text-sm">
+                <select v-model="filterForm.status" class="h-11 rounded-xl border border-input bg-background px-3 text-sm">
                     <option value="">All statuses</option>
                     <option v-for="status in statuses" :key="status.value" :value="status.value">{{ status.label }}</option>
                 </select>
-                <button type="submit" class="h-10 rounded-md border px-4 text-sm">Filter</button>
+                <button type="submit" class="h-11 rounded-xl border border-border bg-card px-4 text-sm font-semibold hover:bg-muted">Filter</button>
             </form>
 
-            <div class="overflow-x-auto rounded-lg border">
+            <div class="page-card overflow-x-auto">
                 <table class="w-full min-w-[760px] text-left text-sm">
                     <thead class="bg-muted/50 text-muted-foreground">
                         <tr>

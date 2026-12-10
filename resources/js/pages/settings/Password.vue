@@ -62,7 +62,7 @@ const updatePassword = () => {
         <Head title="Profile settings" />
 
         <SettingsLayout>
-            <div class="space-y-6">
+            <div class="page-card space-y-6 p-5 md:p-7">
                 <HeadingSmall title="Update password" description="Ensure your account is using a long, random password to stay secure" />
 
                 <form @submit.prevent="updatePassword" class="space-y-6">
@@ -117,7 +117,7 @@ const updatePassword = () => {
                             leave="transition ease-in-out"
                             leave-to="opacity-0"
                         >
-                            <p class="text-sm text-neutral-600">Saved</p>
+                            <p class="text-sm text-muted-foreground">Saved</p>
                         </TransitionRoot>
                     </div>
                 </form>
