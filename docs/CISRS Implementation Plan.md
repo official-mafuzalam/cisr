@@ -24,9 +24,9 @@ This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%2
 
 | Phase | Status | Notes |
 | --- | --- | --- |
-| 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed; university domain, timezone, and admin bootstrap decisions remain open. |
+| 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed and interactive admin bootstrap implemented; university email domains and deployment timezone still need configuration. |
 | 1. Domain foundation | Implemented; MySQL verification pending | CISRS schema, enums, models, factories, and idempotent seed data are in place; Pest passes against SQLite. |
-| 2. Authentication and administration | In progress | Requester authentication and admin-user provisioning/role/department management with password-reset invitations and guarded deactivation are implemented; department/category/location CRUD remains. |
+| 2. Authentication and administration | In progress | Requester authentication, admin user provisioning/role/department management, and department/category/location management are implemented with server-side policies and active-state safeguards; email-verification enforcement remains. |
 | 3. Submit and track | In progress | Request submission, ticket/SLA calculation, private uploads/downloads, scoped list/detail, and pending-request edits are implemented; cancel and comments remain. |
 | 4. Workflow | Pending |  |
 | 5. Notifications and SLA | Pending |  |

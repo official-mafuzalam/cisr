@@ -16,6 +16,10 @@ const isActive = (href: string) => {
         );
     }
 
+    if (href === '/admin/departments') {
+        return ['/admin/departments', '/admin/categories', '/admin/locations'].some((path) => page.url === path || page.url.startsWith(`${path}?`));
+    }
+
     return page.url === href || page.url.startsWith(`${href}?`);
 };
 </script>

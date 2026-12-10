@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\RequestAttachmentController;
 use App\Http\Controllers\ServiceRequestController;
@@ -15,6 +18,21 @@ Route::get('dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('admin/departments', [DepartmentController::class, 'index'])->name('admin.departments.index');
+    Route::post('admin/departments', [DepartmentController::class, 'store'])->name('admin.departments.store');
+    Route::put('admin/departments/{department}', [DepartmentController::class, 'update'])->name('admin.departments.update');
+    Route::post('admin/departments/{department}/toggle-active', [DepartmentController::class, 'toggleActive'])->name('admin.departments.toggle-active');
+
+    Route::get('admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::post('admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::put('admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::post('admin/categories/{category}/toggle-active', [CategoryController::class, 'toggleActive'])->name('admin.categories.toggle-active');
+
+    Route::get('admin/locations', [LocationController::class, 'index'])->name('admin.locations.index');
+    Route::post('admin/locations', [LocationController::class, 'store'])->name('admin.locations.store');
+    Route::put('admin/locations/{location}', [LocationController::class, 'update'])->name('admin.locations.update');
+    Route::post('admin/locations/{location}/toggle-active', [LocationController::class, 'toggleActive'])->name('admin.locations.toggle-active');
+
     Route::get('admin/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
     Route::put('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
