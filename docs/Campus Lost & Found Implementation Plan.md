@@ -32,7 +32,7 @@ This is the active plan for the product scope confirmed on 2026-12-10. The earli
 
 | Batch                          | Status      | Exit criteria                                                                                                                                                                                |
 | ------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| University-wide visual refresh | Complete    | Shared campus theme, page structure, responsive layouts, and accessible contrast are applied across public, authenticated, admin, settings, and retained legacy pages; frontend checks pass. |
+| University-wide visual refresh | Complete    | Shared campus theme and consistent page widths, responsive layouts, and accessible contrast are applied across public, authenticated, admin, settings, and retained legacy pages; frontend checks pass. |
 
 ## Implementation sequence
 

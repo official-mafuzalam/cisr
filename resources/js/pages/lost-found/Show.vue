@@ -75,7 +75,7 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="report.title" />
 
-        <main class="page-shell page-shell--narrow">
+        <main class="page-shell">
             <p
                 v-if="statusMessage"
                 class="rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200"

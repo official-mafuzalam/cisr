@@ -98,7 +98,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
             </PageHeading>
 
             <form
-                class="page-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto]"
+                class="page-card grid min-w-0 grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:p-5 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto]"
                 @submit.prevent="search"
             >
                 <label class="sr-only" for="report-search">Search items</label>
@@ -110,13 +110,13 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                     maxlength="100"
                     placeholder="Item, detail, or place"
                     aria-label="Search item reports"
-                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                    class="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
                 />
                 <label class="sr-only" for="report-type">Report type</label>
                 <select
                     id="report-type"
                     :value="filters.type ?? ''"
-                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                    class="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('type', $event)"
                 >
                     <option value="">All types</option>
@@ -126,7 +126,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                 <select
                     id="report-category"
                     :value="filters.category ?? ''"
-                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                    class="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('category', $event)"
                 >
                     <option value="">All categories</option>
@@ -136,12 +136,14 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                 <select
                     id="report-status"
                     :value="filters.status"
-                    class="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                    class="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
                     @change="updateFilter('status', $event)"
                 >
                     <option v-for="status in statuses" :key="status.value" :value="status.value">{{ status.label }}</option>
                 </select>
-                <button class="h-11 rounded-xl border border-border bg-card px-5 text-sm font-semibold hover:bg-muted">Search</button>
+                <button type="submit" class="h-11 w-full rounded-xl border border-border bg-card px-5 text-sm font-semibold hover:bg-muted xl:w-auto">
+                    Search
+                </button>
             </form>
 
             <section v-if="reports.total === 0" class="page-card flex flex-col items-center px-6 py-14 text-center">
@@ -155,11 +157,11 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                 <Link :href="route('lost-found.create')" class="mt-5 text-sm font-semibold text-primary hover:underline">Create a report</Link>
             </section>
 
-            <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div v-else class="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 <article
                     v-for="report in reports.data"
                     :key="report.id"
-                    class="page-card group overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                    class="page-card group min-w-0 overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                 >
                     <Link :href="route('lost-found.show', { itemReport: report.id })" class="block h-full">
                         <img v-if="report.photo_url" :src="report.photo_url" :alt="report.title" class="h-52 w-full bg-muted object-cover" />
@@ -201,7 +203,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                     v-for="link in reports.links"
                     :key="`${link.label}-${link.active}`"
                     :href="link.url ?? route('lost-found.index')"
-                    class="rounded-md border px-3 py-2 text-sm"
+                    class="rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted"
                     :class="{ 'bg-primary text-primary-foreground': link.active, 'pointer-events-none opacity-50': !link.url }"
                 >
                     {{ link.label.replace('&laquo;', '').replace('&raquo;', '').trim() }}
