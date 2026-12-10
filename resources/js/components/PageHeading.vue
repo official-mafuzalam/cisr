@@ -6,7 +6,7 @@ withDefaults(
         eyebrow?: string;
     }>(),
     {
-        eyebrow: 'Campus Lost & Found',
+        eyebrow: 'CISRS · Campus services',
     },
 );
 </script>

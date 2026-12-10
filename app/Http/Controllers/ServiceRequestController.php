@@ -3,14 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RequestStatus;
+use App\Enums\Role;
+use App\Http\Requests\AssignServiceRequest;
+use App\Http\Requests\RejectServiceRequest;
+use App\Http\Requests\ReopenServiceRequest;
+use App\Http\Requests\StoreRequestFeedback;
 use App\Http\Requests\StoreServiceRequest;
+use App\Http\Requests\TransitionServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
 use App\Models\Category;
 use App\Models\Location;
 use App\Models\RequestActivity;
 use App\Models\ServiceRequest;
+use App\Models\User;
 use App\Services\RequestCancellationService;
 use App\Services\RequestSubmissionService;
+use App\Services\RequestWorkflowService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -95,6 +103,7 @@ class ServiceRequestController extends Controller
             'location:id,name',
             'handler:id,name',
             'attachments:id,request_id,original_name,size_kb',
+            'feedback',
         ]);
 
         $viewer = $request->user();
@@ -111,6 +120,33 @@ class ServiceRequestController extends Controller
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
+        $allowedNext = $serviceRequest->status->allowedNext();
+        $canAssign = $viewer->can('assign', $serviceRequest)
+            && \in_array($serviceRequest->status, [RequestStatus::Pending, RequestStatus::Assigned], true);
+        $canReject = $viewer->can('reject', $serviceRequest)
+            && \in_array(RequestStatus::Rejected, $allowedNext, true);
+        $canClose = $viewer->can('close', $serviceRequest)
+            && \in_array(RequestStatus::Closed, $allowedNext, true);
+        $canReopen = $viewer->can('reopen', $serviceRequest)
+            && \in_array(RequestStatus::InProgress, $allowedNext, true);
+        $canFeedback = $viewer->can('feedback', $serviceRequest)
+            && $serviceRequest->status === RequestStatus::Closed
+            && $serviceRequest->feedback === null;
+        $availableTransitions = array_values(array_map(
+            static fn (RequestStatus $status): string => $status->value,
+            array_filter(
+                $allowedNext,
+                fn (RequestStatus $status): bool => $viewer->can('transition', [$serviceRequest, $status]),
+            ),
+        ));
+        $assignmentCandidates = $canAssign
+            ? User::query()
+                ->where('role', Role::Handler->value)
+                ->where('department_id', $serviceRequest->department_id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+            : collect();
 
         return Inertia::render('requests/Show', [
             'request' => [
@@ -121,6 +157,7 @@ class ServiceRequestController extends Controller
                 'description' => $serviceRequest->description,
                 'status' => $serviceRequest->status->value,
                 'priority' => $serviceRequest->priority->value,
+                'assigned_to' => $serviceRequest->assigned_to,
                 'due_at' => $serviceRequest->due_at?->toIso8601String(),
                 'created_at' => $serviceRequest->created_at->toIso8601String(),
                 'resolved_at' => $serviceRequest->resolved_at?->toIso8601String(),
@@ -130,8 +167,24 @@ class ServiceRequestController extends Controller
                 'location' => $serviceRequest->location?->only(['id', 'name']),
                 'location_detail' => $serviceRequest->location_detail,
                 'handler' => $serviceRequest->handler?->only(['id', 'name']),
+                'resolution_note' => $serviceRequest->resolution_note,
+                'rejection_reason' => $serviceRequest->rejection_reason,
                 'can_edit' => $viewer->can('update', $serviceRequest),
                 'can_cancel' => $viewer->can('cancel', $serviceRequest),
+                'can_assign' => $canAssign,
+                'can_transition' => $availableTransitions !== [],
+                'can_reject' => $canReject,
+                'can_close' => $canClose,
+                'can_reopen' => $canReopen,
+                'can_feedback' => $canFeedback,
+                'available_transitions' => $availableTransitions,
+                'assignment_candidates' => $assignmentCandidates->map(fn ($candidate): array => $candidate->only(['id', 'name']))->values(),
+                'feedback' => $serviceRequest->feedback === null ? null : [
+                    'id' => $serviceRequest->feedback->id,
+                    'rating' => $serviceRequest->feedback->rating,
+                    'comment' => $serviceRequest->feedback->comment,
+                    'created_at' => $serviceRequest->feedback->created_at?->toIso8601String(),
+                ],
                 'can_comment' => $viewer->can('comment', [$serviceRequest, false]),
                 'can_internal_note' => $viewer->can('comment', [$serviceRequest, true]),
                 'comments' => $comments->map(fn ($comment): array => [
@@ -163,6 +216,81 @@ class ServiceRequestController extends Controller
                 ->get(['id', 'name', 'parent_id']),
             'status' => $request->session()->get('status'),
         ]);
+    }
+
+    public function assign(
+        AssignServiceRequest $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $this->authorize('assign', $serviceRequest);
+        $data = $request->validated();
+        $workflow->assign($request->user(), $serviceRequest, (int) $data['assigned_to'], $data['note'] ?? null);
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request assigned.');
+    }
+
+    public function transition(
+        TransitionServiceRequest $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $data = $request->validated();
+        $targetStatus = RequestStatus::from($data['status']);
+        $this->authorize('transition', [$serviceRequest, $targetStatus]);
+        $workflow->transition($request->user(), $serviceRequest, $targetStatus, $data['note'] ?? null);
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request status updated.');
+    }
+
+    public function reject(
+        RejectServiceRequest $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $this->authorize('reject', $serviceRequest);
+        $workflow->reject($request->user(), $serviceRequest, $request->validated('reason'));
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request rejected.');
+    }
+
+    public function close(
+        Request $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $this->authorize('close', $serviceRequest);
+        $workflow->close($request->user(), $serviceRequest);
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request closed.');
+    }
+
+    public function reopen(
+        ReopenServiceRequest $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $this->authorize('reopen', $serviceRequest);
+        $workflow->reopen($request->user(), $serviceRequest, $request->validated('note'));
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Request reopened.');
+    }
+
+    public function feedback(
+        StoreRequestFeedback $request,
+        ServiceRequest $serviceRequest,
+        RequestWorkflowService $workflow,
+    ): RedirectResponse {
+        $this->authorize('feedback', $serviceRequest);
+        $data = $request->validated();
+        $workflow->provideFeedback(
+            $request->user(),
+            $serviceRequest,
+            (int) $data['rating'],
+            $data['comment'] ?? null,
+        );
+
+        return to_route('requests.show', $serviceRequest)->with('status', 'Feedback submitted.');
     }
 
     public function cancel(

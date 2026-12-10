@@ -1,0 +1,17 @@
+{
+  "name": "Campus Issue & Service Request System",
+  "short_name": "CISRS",
+  "description": "Campus support requests and service updates for the university community.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1d2d50",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

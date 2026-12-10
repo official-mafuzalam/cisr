@@ -297,8 +297,8 @@ const goToPage = (pageNumber: number) => {
                     </form>
                 </div>
 
-                <div class="page-card overflow-x-auto">
-                    <table class="w-full min-w-[820px] text-left text-sm">
+                <div class="page-table-wrap">
+                    <table class="page-table min-w-[820px]">
                         <thead class="bg-muted/50 text-muted-foreground">
                             <tr>
                                 <th class="px-4 py-3 font-medium">User</th>
@@ -334,7 +334,7 @@ const goToPage = (pageNumber: number) => {
                     </table>
                 </div>
 
-                <nav v-if="users.last_page > 1" class="flex items-center justify-between text-sm" aria-label="User pagination">
+                <nav v-if="users.last_page > 1" class="page-pagination justify-between text-sm" aria-label="User pagination">
                     <button
                         :disabled="users.current_page <= 1"
                         class="rounded-md border px-3 py-2 disabled:opacity-50"

@@ -65,8 +65,8 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleD
         <main class="page-shell">
             <PageHeading
                 eyebrow="Campus services"
-                title="Service request history"
-                description="Review requests and updates from campus support teams."
+                title="Campus request history"
+                description="Review campus issue and service requests and follow updates from support teams."
             >
                 <template #actions>
                     <Link
@@ -93,8 +93,8 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleD
                 <button type="submit" class="h-11 rounded-xl border border-border bg-card px-4 text-sm font-semibold hover:bg-muted">Filter</button>
             </form>
 
-            <div class="page-card overflow-x-auto">
-                <table class="w-full min-w-[760px] text-left text-sm">
+            <div class="page-table-wrap">
+                <table class="page-table min-w-[760px]">
                     <thead class="bg-muted/50 text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3 font-medium">Ticket</th>
@@ -130,7 +130,7 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleD
 
             <footer class="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <p class="text-muted-foreground">Page {{ requests.current_page }} of {{ requests.last_page }} · {{ requests.total }} total</p>
-                <nav aria-label="Pagination" class="flex gap-1">
+                <nav aria-label="Pagination" class="page-pagination gap-1">
                     <Link
                         v-for="link in requests.links"
                         :key="link.label"

@@ -4,9 +4,12 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\ItemReportModerationController;
 use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ItemReportController;
 use App\Http\Controllers\ItemReportPhotoController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RequestAttachmentController;
 use App\Http\Controllers\RequestCommentController;
 use App\Http\Controllers\ServiceRequestController;
@@ -17,11 +20,19 @@ Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
 
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+    Route::get('admin/reports/export', [ReportController::class, 'export'])->name('admin.reports.export');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+
     Route::get('admin/departments', [DepartmentController::class, 'index'])->name('admin.departments.index');
     Route::post('admin/departments', [DepartmentController::class, 'store'])->name('admin.departments.store');
     Route::put('admin/departments/{department}', [DepartmentController::class, 'update'])->name('admin.departments.update');
@@ -60,6 +71,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('requests', [ServiceRequestController::class, 'index'])->name('requests.index');
     Route::get('requests/create', [ServiceRequestController::class, 'create'])->name('requests.create');
     Route::post('requests', [ServiceRequestController::class, 'store'])->name('requests.store');
+    Route::put('requests/{serviceRequest}/assignment', [ServiceRequestController::class, 'assign'])->name('requests.assignment.update');
+    Route::patch('requests/{serviceRequest}/status', [ServiceRequestController::class, 'transition'])->name('requests.status.update');
+    Route::post('requests/{serviceRequest}/reject', [ServiceRequestController::class, 'reject'])->name('requests.reject');
+    Route::post('requests/{serviceRequest}/close', [ServiceRequestController::class, 'close'])->name('requests.close');
+    Route::post('requests/{serviceRequest}/reopen', [ServiceRequestController::class, 'reopen'])->name('requests.reopen');
+    Route::post('requests/{serviceRequest}/feedback', [ServiceRequestController::class, 'feedback'])->name('requests.feedback.store');
     Route::post('requests/{serviceRequest}/cancel', [ServiceRequestController::class, 'cancel'])->name('requests.cancel');
     Route::post('requests/{serviceRequest}/comments', [RequestCommentController::class, 'store'])->name('requests.comments.store');
     Route::get('requests/{serviceRequest}', [ServiceRequestController::class, 'show'])->name('requests.show');

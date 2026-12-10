@@ -440,8 +440,8 @@ const goToPage = (pageNumber: number) => {
                 <h2 class="text-lg font-medium">
                     {{ resourceNames[resource] }} <span class="text-sm text-muted-foreground">({{ records.total }})</span>
                 </h2>
-                <div class="page-card overflow-x-auto">
-                    <table class="w-full min-w-[760px] text-left text-sm">
+                <div class="page-table-wrap">
+                    <table class="page-table min-w-[760px]">
                         <thead class="bg-muted/50 text-muted-foreground">
                             <tr v-if="resource === 'departments'">
                                 <th class="px-4 py-3 font-medium">Department</th>
@@ -517,7 +517,7 @@ const goToPage = (pageNumber: number) => {
                     </table>
                 </div>
 
-                <nav v-if="records.last_page > 1" class="flex items-center justify-between text-sm" aria-label="Master data pagination">
+                <nav v-if="records.last_page > 1" class="page-pagination justify-between text-sm" aria-label="Master data pagination">
                     <button
                         :disabled="records.current_page <= 1"
                         class="rounded-md border px-3 py-2 disabled:opacity-50"

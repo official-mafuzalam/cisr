@@ -1,233 +1,184 @@
 # Campus Issue & Service Request System — Implementation Plan
 
-> Superseded for the current application: the product has pivoted to Campus Lost & Found. See [the active Lost & Found implementation plan](./Campus%20Lost%20%26%20Found%20Implementation%20Plan.md). This file remains as a historical record of the earlier scope.
+> **Active plan.** This plan is reconciled to the Laravel 12 + Vue/Inertia implementation in the repository. Lost & Found is preserved separately and is not a replacement for CISRS scope. Statuses below distinguish implemented code from genuinely pending workflow, automation, reporting, and release work.
 
-This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%20System%20%E2%80%93%20System%20Design.md) into an incremental build sequence for this repository. It records the current starter-kit baseline, implementation decisions, dependencies, and completion checks so each phase can be implemented and verified before the next.
+## 1. Current implementation baseline
 
-## 1. Starting point and implementation decisions
+- Laravel 12, PHP 8.2+, Vue 3, TypeScript, Inertia 2, Vite, Tailwind CSS, and Pest 3 are the active stack.
+- Routing is session-authenticated Inertia web routing, not a separate Sanctum SPA/API architecture.
+- The application has Laravel authentication, verified accounts, role/department fields, active-account middleware, and protected admin flows.
+- CISRS migrations, models, enums, seeders, policies, request submission, private uploads, scoping, comments, and cancellation are implemented.
+- Lost & Found routes, controllers, models, migrations, notifications, and tests coexist with CISRS code and data.
 
-### Original repository baseline
+## 2. Implementation status
 
-- At the start of this plan, Laravel was installed and the Vue frontend starter kit had been selected, but no CISRS application code existed.
-- The starter kit's example authentication was not considered complete CISRS authentication; registration rules, roles, permissions, and account lifecycle had to be implemented and verified.
-- The intended stack is Laravel 12, PHP 8.2+, Vue 3, TypeScript, Inertia 2, Vite, Tailwind, and Pest. Tests use an in-memory SQLite database where available.
-- The live implementation state is tracked in the status table below; the initial baseline above is historical.
-
-### Decisions for this implementation
-
-1. **Keep the selected Inertia architecture.** Implement authenticated pages as Laravel routes/controllers returning Inertia pages, with Vue 3 Composition API and TypeScript. Do not introduce a parallel JSON API, Sanctum SPA flow, Vue Router, Pinia, or Axios unless a separately confirmed client/API requirement makes one necessary. The system design explicitly allows Inertia.
-2. **Use server-side authorization as the security boundary.** Policies, route middleware, scoped Eloquent queries, and validated requests decide access. UI visibility is only a usability aid.
-3. **Target MySQL 8 for deployment and SQLite for automated tests.** Write portable migrations/queries where practical and run at least one MySQL migration/feature smoke test before release.
-4. **Build CISRS authentication on the starter kit.** Reuse its session-based patterns where suitable, but implement and test the CISRS requirements: requester-only self-registration, university email/ID validation, role and department assignment through protected admin flows, and deactivated-account handling.
-5. **Keep the scope priority from the design.** Deliver all Must requirements before Should, then Could. Anonymous submissions and CSV export are optional v1 follow-ups.
-6. **Keep business rules centralized.** Workflow transitions, assignment, SLA deadlines, reopen/close, and audit writes belong in domain services and are covered by feature tests.
-
-## Implementation status — 2026-12-10
-
-| Phase | Status | Notes |
+| Phase | Status | Reconciled result |
 | --- | --- | --- |
-| 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed and interactive admin bootstrap implemented; university email domains and deployment timezone still need configuration. |
-| 1. Domain foundation | Implemented; MySQL verification pending | CISRS schema, enums, models, factories, and idempotent seed data are in place; Pest passes against SQLite. |
-| 2. Authentication and administration | Implemented | Requester and admin-provisioned accounts now enforce email verification; bootstrap reports pending migrations clearly, and user/master-data administration is complete. |
-| 3. Submit and track | Implemented | Request intake, private uploads, scoped list/detail, pending edits, pending/assigned cancellation, public comments, and staff-only notes with filtered activity history are implemented. |
-| 4. Workflow | Pending |  |
-| 5. Notifications and SLA | Pending |  |
-| 6. Dashboards and reports | Pending |  |
-| 7. Hardening and release | Pending |  |
+| 0. Foundations | Implemented baseline / configuration pending | Laravel, Vue, Inertia, SQLite test setup, and the starter-kit baseline are present. Institution email domains, deployment database, SMTP, queue, scheduler, storage, timezone, and operations configuration still require environment decisions. |
+| 1. Domain foundation and master data | Implemented | Departments, categories, locations, request entities, enums, relations, scoped query support, and idempotent seed data are present. |
+| 2. Authentication and administration | Implemented | Registration, login, verification, password/profile flows, active-account enforcement, admin-provisioned users, and master-data CRUD are present. |
+| 3. Submit, track, upload, and comment | Implemented | Ticketed intake, category routing, urgent SLA-hour calculation, private attachments, role-scoped lists/detail, pending editing, pending/assigned cancellation, public comments, and internal notes are implemented. |
+| 4. Assignment, workflow, and feedback | Implemented | Department-scoped assignment, handler transitions, supervisor/admin rejection, requester close/reopen, one-time feedback, activity history, and workflow authorization are implemented. |
+| 5. Notifications and SLA automation | Implemented; deployment setup pending | CISRS database/email notifications, unread inbox actions, hourly overdue escalation, and 72-hour resolved auto-close are implemented and repeat-safe. SMTP, queue workers, and scheduler supervision remain environment-dependent. |
+| 6. Dashboards and reporting | Implemented | Role-scoped CISRS dashboard aggregates, supervisor/admin reports, date/department filters, SLA and handler metrics, paginated audit browsing, and capped CSV export are implemented. |
+| 7. Hardening and release | Pending | Complete UAT, production configuration review, MySQL verification, operational runbook, full quality gate, and release approval are not documented as complete. |
 
-## 2. Delivery sequence
+Do not describe the project as production-ready.
 
-The sequence below follows the design's seven-phase, eight-week estimate for one or two developers. Estimates are planning guidance; each phase is complete only when its exit checks pass. Feature tests should be added with the feature, not deferred to the final phase.
+## 3. Phase 0 — Foundations
 
-### Phase 0 — Confirm foundations and resolve design questions
+### Completed
 
-**Tasks**
+- Laravel 12 and the Vue/Inertia starter kit are installed and active.
+- Session authentication and verified routes are configured.
+- SQLite is used by the automated test configuration where available.
+- Private upload storage and private route authorization are established.
 
-- Confirm supported university email domain(s), deployment database, timezone, and who provisions the first admin.
-- Confirm policy for staff self-registration (default: disabled; requester self-registration only).
-- Reconcile request priority behavior: category supplies the initial default; only supervisors/admins can change it after creation.
-- Confirm that re-open is allowed only from `resolved`, with a reason, within seven days; define whether rating is allowed at `resolved`, `closed`, or both.
-- Record environment configuration needed for SMTP, private uploads, queue, scheduler, and backups; never commit secrets.
-- Agree on non-functional targets from the design and a release/UAT owner.
+### Remaining
 
-**Exit checks**
+- Confirm supported university email domains and ID validation policy.
+- Confirm deployment database, timezone, SMTP, queue, scheduler, private storage, HTTPS, backup, and monitoring setup.
+- Configure a safe initial-admin bootstrap process and rotate credentials.
+- Decide release UAT ownership and supported browser/responsive targets.
 
-- Open behavior questions have explicit answers before the affected workflow is coded.
-- Existing Inertia/session architecture and SQLite test setup are retained.
+**Exit check:** environment decisions are recorded and deployment configuration is verified without committing secrets.
 
-### Phase 1 — Domain foundation and master data (Week 1)
+## 4. Phase 1 — Domain foundation
 
-**Tasks**
+### Completed
 
-- Extend `users` with role, requester type, university ID, phone, department, and active state; retain existing password, verification, and profile fields.
-- Add migrations, models, relations, factories, and enums for departments, categories, locations, requests, comments, attachments, activities, and feedback.
-- Add foreign keys, uniqueness rules, soft deletion where specified, and indexes for request visibility, status, assignee, and SLA lookups.
-- Implement repeatable seeders for departments/categories/locations and a safe initial-admin bootstrap approach.
-- Define typed model casts and factories for every role and request status.
+- User role, requester identity, department, and active-state fields.
+- Department, category, location, request, comment, attachment, activity, and feedback migrations/models.
+- Request types, statuses, roles, priorities, category types, and activity enums.
+- Role visibility scope and active master-data records.
+- Idempotent CISRS master-data seeding.
 
-**Exit checks**
+### Remaining
 
-- Fresh SQLite and MySQL databases migrate successfully.
-- Seeders can be run repeatedly without duplicating master data or creating unsafe default credentials.
-- Model relationship and constraint tests cover key ownership and uniqueness rules.
+- Any relationship or index changes identified while implementing assignment/reporting.
+- MySQL migration verification for the complete schema.
 
-### Phase 2 — Authentication, authorization, and administration (Week 2)
+**Exit check:** migrations pass on the test database and migration portability has been checked against MySQL.
 
-**Tasks**
+## 5. Phase 2 — Authentication and administration
 
-- Complete the CISRS account flows using the starter kit's existing session-auth patterns: registration, login/logout, password reset, email verification, and profile/password update.
-- Validate university email and ID at registration and force `requester` role server-side.
-- Block deactivated accounts and ensure existing starter-kit account behavior still works after the changes.
-- Add admin user provisioning, role/department assignment, and CRUD for departments, categories, and locations.
-- Implement policies for user and master-data administration, plus route-level access restrictions.
-- Build Inertia admin pages with validation feedback and active/inactive states.
-- Ensure role and department cannot be escalated through profile or registration payloads.
+### Completed
 
-**Exit checks**
+- Requester self-registration and privileged role protection.
+- Login/logout, password reset, email verification, profile/password flows.
+- Deactivated-account middleware.
+- Admin-only user provision/update/activation flows.
+- Department, category, and location CRUD and active-state controls.
+- Policies and route-level restrictions.
+- Inertia administration pages.
 
-- Feature tests prove requester registration cannot choose a privileged role.
-- Admin-only management is denied to every other role; deactivated users cannot continue normal authenticated use.
-- Master-data CRUD and validation are usable through the app.
+### Remaining
 
-### Phase 3 — Submit, upload, list, and view requests (Weeks 3–4)
+- Validate external institution email policy and credential setup in deployment.
+- Complete account lifecycle/UAT where email delivery differs from local test behavior.
 
-**Tasks**
+**Exit check:** authentication and administration authorization tests pass.
 
-- Implement request creation using a Form Request and service: validate category/type compatibility, set department from category, default priority, due date, and unique `CIS-YYYY-NNNNNN` ticket number.
-- Store up to five permitted attachments on a private disk with randomized filenames; expose downloads only through authorization checks.
-- Build requester request list, filters/search/pagination, create form, and detail page using Inertia.
-- Implement `visibleTo`/query scoping for requester, handler, supervisor, and admin; apply it to list and detail access.
-- Add comment threads and activity timeline reads with internal-note privacy enforced server-side.
-- Support requester edits/cancellation only while the request is eligible.
+## 6. Phase 3 — Submit, track, upload, and interact
 
-**Exit checks**
+### Completed
 
-- An end-to-end feature test creates a request and verifies ticket, routing, priority, due date, and activity.
-- Users cannot enumerate or download another role's inaccessible requests or private files.
-- Upload count, MIME type, and size limits return useful validation errors.
-- List filters, pagination, and role scopes return only authorized records.
+- Form Request validation for request type/category/location/text/attachments.
+- Category-to-department routing.
+- Default priority and urgent-adjusted due date.
+- Unique ticket number generation.
+- Private attachment storage and policy-checked downloads.
+- Paginated, searchable request lists.
+- Role-scoped detail access.
+- Requester pending edits.
+- Requester pending/assigned cancellation.
+- Public comments and staff-only internal notes.
+- Submission and cancellation activity records.
+- Internal comment/activity filtering for unauthorized roles.
 
-### Phase 4 — Assignment, workflow, and feedback (Week 5)
+### Remaining
 
-**Tasks**
+- Any additional view, edit, and audit scenarios found during workflow implementation.
+- Anonymous submission is not implemented and is a separate product decision.
 
-- Implement `RequestWorkflowService` operations for assignment/reassignment, transitions, priority change, cancel, resolve, close, reopen, and feedback.
-- Validate every transition against the allowed transition map; require rejection, resolution, and reopen notes as designed.
-- Use database transactions for related state changes and append-only activity records for assignment, status, priority, comments, feedback, and system actions.
-- Enforce same-department assignment and allowed actor rules in policies/services, not only in the UI.
-- Build supervisor queue/assignment controls, handler work actions, requester close/reopen/rating actions, and timeline updates.
+**Exit check:** existing request intake and interaction feature tests cover visibility, private files, validation, cancellation, and notes.
 
-**Exit checks**
+## 7. Phase 4 — Assignment, workflow, and feedback
 
-- Tests cover each allowed transition and representative invalid transitions, unauthorized actors, cross-department assignment, and required notes.
-- Every successful workflow operation creates the expected activity record and timestamps atomically.
-- MVP journey works: requester submits → supervisor assigns → handler resolves → requester confirms closure.
+**Status: Implemented.**
 
-### Phase 5 — Notifications and SLA automation (Week 6)
+Implemented:
 
-**Tasks**
+- `RequestWorkflowService` uses database transactions and row locks for correlated state and activity writes.
+- Supervisors/admins assign or reassign active handlers within the request department.
+- Assigned handlers can move work through allowed in-progress, on-hold, and resolved transitions; supervisors/admins can reject requests within their scope.
+- Requesters can close resolved requests, reopen resolved requests with an actionable note, and submit one 1–5 feedback rating after closure.
+- Rejection, resolution, and reopening require an actionable note; status, assignment, resolution, closure, and feedback are recorded in activity history.
+- Server-side policies and services enforce actor and department scope.
+- Focused tests cover assignment, transitions, timestamps, feedback, authorization, and transaction rollback.
 
-- Add database notifications and queued email notifications for the events defined in the design; do not notify requesters about internal notes.
-- Add unread count/list/read actions and the Inertia notification bell/list.
-- Implement overdue escalation and 72-hour auto-close scheduled commands; make repeat runs idempotent.
-- Apply urgent-priority SLA calculation, escalation thresholds, reset-on-reopen behavior, and due/overdue indicators.
-- Configure and document local queue/scheduler operation and production process supervision.
+**Exit check:** transition, actor, department, timestamp, activity, and feedback tests pass.
 
-**Exit checks**
+## 8. Phase 5 — Notifications and SLA automation
 
-- Time-travel tests verify due-date calculation, overdue handling, escalation at level 1 and level 2, and auto-close timing.
-- Re-running a scheduled command does not duplicate escalation activities or notifications.
-- Queue notifications are asserted in tests and internal notes stay staff-only.
-- Scheduler and queue work with the configured database drivers.
+**Status: Implemented; production delivery configuration remains pending.**
 
-### Phase 6 — Dashboards, reporting, and complete admin visibility (Week 7)
+Implemented:
 
-**Tasks**
+- Database and queued email notifications are emitted after committed public CISRS activity; internal notes and their contents are excluded.
+- The notifications inbox provides user-scoped read, read-all, and open actions; opening a request rechecks request authorization.
+- Overdue active requests escalate at configured 24/72/168-hour thresholds after their due time; threshold and activity writes are repeat-safe.
+- Resolved requests auto-close after 72 hours with a system activity record.
+- Both commands are scheduled hourly and use overlap protection.
+- Due and overdue indicators are included in request/report views.
 
-- Implement role-scoped dashboard queries for the cards/charts in the design.
-- Implement supervisor/admin reports with date filters, department scoping, SLA compliance, and handler metrics.
-- Add paginated admin request/audit browsing.
-- Add CSV export only after its authorization, filters, and data scoping are tested (Could priority).
-- Build responsive Inertia/Vue views and empty/loading/error states; avoid exposing private requester identity for anonymous requests if that feature is enabled.
+**Exit check:** time-controlled tests cover due dates, escalation thresholds, notification privacy, and auto-close idempotency. SMTP delivery, queue workers, and scheduler execution still require deployment verification.
 
-**Exit checks**
+## 9. Phase 6 — Dashboards and reporting
 
-- Report tests compare aggregates with known fixture data and verify department scoping.
-- Dashboard payloads contain only the current role's permitted data.
-- CSV output, if included, exactly matches authorized filters and does not leak restricted fields.
+**Status: Implemented.**
 
-### Phase 7 — Hardening, UAT, and release readiness (Week 8)
+Implemented:
 
-**Tasks**
+- Requester, handler, supervisor, and admin dashboards use role-scoped CISRS aggregates.
+- Supervisor/admin reports support validated date and department filters, status totals, overdue counts, SLA compliance, and handler workload metrics.
+- Requests and audit activities are paginated; audit details are filtered by request scope and internal-note policy.
+- CSV export reuses report authorization and filters, limits output to 5,000 rows, and protects spreadsheet formula values.
+- Focused tests cover role scoping, aggregation, filters, audit privacy, and export.
 
-- Complete the UAT scenarios in the system design, including cross-role authorization and invalid upload cases.
-- Review every route for authentication, policy enforcement, validation, and safe error responses.
-- Check query/index behavior against the 10,000-request performance target; paginate lists and avoid N+1 relationships.
-- Verify responsive behavior from 360 px, accessibility basics, and supported browsers.
-- Run Pint, frontend lint/format checks, production asset build, and the complete Pest suite.
-- Verify production settings, HTTPS/session cookies, private storage, backups, SMTP, queue restart, scheduler, and `APP_DEBUG=false`.
-- Write the user/admin setup guide, deployment/runbook, API or route reference appropriate to Inertia, and final UAT results.
+**Exit check:** role-scoped dashboard/report tests pass and no restricted records leak.
 
-**Exit checks**
+## 10. Phase 7 — Hardening and release
 
-- All Must requirements and agreed Should requirements pass automated tests and UAT.
-- Production build and database migration succeed; background work and backups have an operational owner.
-- No unresolved high-severity authorization, privacy, or data-loss issues remain.
+**Status: Pending.**
 
-## 3. Cross-cutting implementation checklist
+Implementation tasks:
 
-Apply these throughout every phase:
+- Complete cross-role authorization and invalid-input UAT.
+- Review routes, policies, validation, storage, and error responses.
+- Check list/report query behavior and indexes.
+- Verify responsive behavior and basic accessibility.
+- Run Pint, frontend lint/format/build checks, and the complete Pest suite.
+- Run fresh migrations and a MySQL migration smoke check.
+- Verify private storage, SMTP, queue, scheduler, backups, HTTPS/session cookies, and fail-safe settings.
+- Write setup/deployment/user guides and document an operational owner.
 
-- **Authorization:** Use Laravel Policies for every user-controlled action; scope data before lookup; treat client role checks as presentation only.
-- **Validation:** Use Form Requests, allow-listed fields, enum validation, and explicit error responses. Never mass-assign all request input.
-- **Audit:** Record actor, timestamp, action, and relevant old/new values in the same transaction as the change. Do not expose internal notes or anonymous requester identity where prohibited.
-- **Files:** Validate server-side, store outside the public web root, randomize storage names, authorize downloads/deletes, and clean up failed/unlinked uploads.
-- **Reliability:** Keep scheduled commands idempotent; use database transactions and queue retries where appropriate; log operational failures.
-- **Frontend:** Follow the current TypeScript/Inertia patterns and reuse the existing layouts and UI components where they fit.
-- **Tests:** Prefer focused Pest feature tests for permissions, workflow, validation, queries, and scheduled commands. Use frozen time for SLA tests and fake storage/notifications/mail.
-- **Quality gate:** For each change, run the focused Pest tests and relevant frontend checks; at release run the complete suite and production build.
-- **Local setup:** Set `UNIVERSITY_EMAIL_DOMAINS` to the institution's comma-separated email domains before enabling requester registration; registration fails closed when it is empty.
+**Exit check:** no unresolved high-severity authorization, privacy, data-loss, or operational issues remain.
 
-## 4. Efficient implementation rules
+## 11. Cross-cutting rules
 
-- Implement one phase or cohesive feature at a time; avoid speculative work outside the approved scope.
-- Inspect relevant files before editing, reuse existing starter-kit patterns, and keep changes focused.
-- Add only tests that cover new or changed behavior; run the narrowest relevant test/check first.
-- After each completed batch and phase, run its validation, then commit and push to the configured Git remote. Never include unrelated user changes.
-- Keep plans, code comments, and progress notes concise; do not duplicate requirements already defined in this document or the system design.
-- Use agents only for substantial, independent work that benefits from parallel context. Handle small tasks and continuous cross-file changes directly; delegate a bounded task and avoid duplicate investigation.
+- Policies are the authorization boundary; route/UI checks are not sufficient.
+- Form Requests validate allow-listed fields and enums.
+- Services own workflow and SLA rules.
+- Database transactions cover correlated state/activity changes.
+- Scheduled operations are idempotent.
+- Private files remain outside public storage and require authorized downloads.
+- Tests are written with the implementation, with frozen time for deadline/SLA behavior.
+- Do not commit secrets or environment-specific credentials.
 
-## 5. Core test matrix
+## 12. Lost & Found coexistence
 
-| Area | Essential cases |
-| --- | --- |
-| Registration and accounts | University domain accepted/rejected; role forced to requester; unique ID; inactive account blocked; password and profile flows retained |
-| Visibility and policy | Requester sees own only; handler sees assigned and own; supervisor sees own department; admin sees all; forbidden detail/download denied |
-| Submission | Ticket format/uniqueness; category/type validation; category department/default priority; SLA deadline; attachments limits and private storage |
-| Workflow | Every allowed transition; invalid transition; actor/department restrictions; rejection/resolution/reopen notes; cancel, close, reopen windows |
-| Audit and comments | Activity on every relevant change; append-only behavior; internal note visibility; no requester notification for internal note |
-| SLA and queue | Urgent deadline; overdue statuses; escalation timing/idempotency; resolved requests excluded; reopen resets escalation; auto-close after 72 hours |
-| Notifications | Recipient and channel by event; unread/read behavior; queued delivery; no leakage across roles |
-| Dashboards/reports | Role/date/department scoping; aggregate correctness; SLA and handler metrics; CSV authorization if implemented |
-| UI and release | UAT scenarios 1–10 from design; responsive smoke test; production build; fresh MySQL migration |
+Lost & Found is a separately implemented preservation area, not a completed CISRS replacement. Its current status must not be confused with CISRS workflow/SLA/report status. Historical Lost & Found documents are links in the section below.
 
-## 6. MVP boundary and deferrals
-
-The usable MVP is achieved after Phase 5: secure accounts/master data, request submission/tracking, assignment and workflow through closure, audit history, in-app/email notifications, and SLA escalation/auto-close. Dashboards/reports and release hardening complete v1.
-
-Defer these if the schedule is constrained, in this order:
-
-1. Could requirements: anonymous submission and CSV export.
-2. Should requirements after checking operational importance: ratings, advanced reports, email notifications, auto-close, and SLA escalation.
-3. Do not defer core authorization, private file handling, audit history, workflow validation, or Must requirements.
-
-## 7. Risks and open decisions
-
-| Risk / question | Resolution needed |
-| --- | --- |
-| Design proposes a Sanctum JSON API while the repository is Inertia-based | Use Inertia for v1 unless a separate API consumer is confirmed; avoid building both interfaces. |
-| University email domains and identity verification are institution-specific | Configure allowed domains and define how university IDs are validated before registration is released. |
-| Design lists supervisor/admin visibility for anonymous request identity but hides it from handlers | Enforce per-role requester serialization and confirm this privacy policy before enabling anonymous submissions. |
-| SLA uses the category's hours and urgent halves them, while the form/design also discusses priority selection | Implement category default as the initial priority; define how urgent can be selected and who may select it before coding SLA calculations. |
-| MySQL production versus SQLite test database may reveal portability issues | Add a MySQL migration/smoke-test gate and avoid relying on database-specific behavior without a tested fallback. |
-| Initial administrator provisioning can create a security risk | Choose a one-time bootstrap method with no committed/default production password and document credential rotation. |
+- [Historical Lost & Found design](./Campus%20Lost%20%26%20Found%20System%20-%20Design.md)
+- [Historical Lost & Found implementation plan](./Campus%20Lost%20%26%20Found%20Implementation%20Plan.md)

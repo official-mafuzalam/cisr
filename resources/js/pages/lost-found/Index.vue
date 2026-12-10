@@ -146,7 +146,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                 </button>
             </form>
 
-            <section v-if="reports.total === 0" class="page-card flex flex-col items-center px-6 py-14 text-center">
+            <section v-if="reports.total === 0" class="page-empty flex flex-col items-center py-14">
                 <span class="flex size-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
                     <PackageSearch class="size-7" aria-hidden="true" />
                 </span>
@@ -198,7 +198,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                 </article>
             </div>
 
-            <nav v-if="reports.last_page > 1" class="flex flex-wrap justify-center gap-2" aria-label="Report pagination">
+            <nav v-if="reports.last_page > 1" class="page-pagination" aria-label="Report pagination">
                 <Link
                     v-for="link in reports.links"
                     :key="`${link.label}-${link.active}`"

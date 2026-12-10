@@ -20,6 +20,18 @@ interface ServiceRequestPage {
     location: { id: number; name: string } | null;
     location_detail: string | null;
     handler: { id: number; name: string } | null;
+    assigned_to: number | null;
+    resolution_note: string | null;
+    rejection_reason: string | null;
+    can_assign: boolean;
+    assignment_candidates: { id: number; name: string }[];
+    can_transition: boolean;
+    available_transitions: string[];
+    can_reject: boolean;
+    can_close: boolean;
+    can_reopen: boolean;
+    can_feedback: boolean;
+    feedback: { id: number; rating: number; comment: string | null; created_at: string | null } | null;
     can_edit: boolean;
     can_cancel: boolean;
     can_comment: boolean;
@@ -66,6 +78,12 @@ const editForm = useForm({
     location_detail: props.request.location_detail ?? '',
 });
 const commentForm = useForm({ body: '', is_internal: false });
+const assignmentForm = useForm({ assigned_to: props.request.assigned_to ? String(props.request.assigned_to) : '', note: '' });
+const transitionForm = useForm({ status: props.request.available_transitions[0] ?? '', note: '' });
+const rejectForm = useForm({ reason: '' });
+const closeForm = useForm({});
+const reopenForm = useForm({ note: '' });
+const feedbackForm = useForm({ rating: 5, comment: '' });
 const cancelError = ref<string | undefined>();
 
 const update = () => {
@@ -80,6 +98,30 @@ const addComment = () => {
             commentForm.is_internal = false;
         },
     });
+};
+
+const assignRequest = () => {
+    assignmentForm.put(route('requests.assignment.update', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const updateStatus = () => {
+    transitionForm.patch(route('requests.status.update', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const rejectRequest = () => {
+    rejectForm.post(route('requests.reject', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const closeRequest = () => {
+    closeForm.post(route('requests.close', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const reopenRequest = () => {
+    reopenForm.post(route('requests.reopen', { serviceRequest: props.request.id }), { preserveScroll: true });
+};
+
+const submitFeedback = () => {
+    feedbackForm.post(route('requests.feedback.store', { serviceRequest: props.request.id }), { preserveScroll: true });
 };
 
 const cancelRequest = () => {
@@ -227,6 +269,194 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                             <dd>{{ displayDate(request.created_at) }}</dd>
                         </div>
                     </dl>
+                </section>
+
+                <section v-if="request.resolution_note || request.rejection_reason" class="page-card space-y-4 p-5">
+                    <div v-if="request.resolution_note">
+                        <h2 class="font-semibold">Resolution note</h2>
+                        <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{{ request.resolution_note }}</p>
+                    </div>
+                    <div v-if="request.rejection_reason">
+                        <h2 class="font-semibold">Rejection reason</h2>
+                        <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{{ request.rejection_reason }}</p>
+                    </div>
+                </section>
+
+                <section v-if="request.can_assign" class="page-card p-5">
+                    <h2 class="font-semibold">Assign request</h2>
+                    <form class="mt-4 grid gap-3" @submit.prevent="assignRequest">
+                        <label for="assigned_to" class="text-sm font-medium">Handler</label>
+                        <select
+                            id="assigned_to"
+                            v-model="assignmentForm.assigned_to"
+                            required
+                            class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        >
+                            <option value="" disabled>Select a handler</option>
+                            <option v-for="candidate in request.assignment_candidates" :key="candidate.id" :value="String(candidate.id)">
+                                {{ candidate.name }}
+                            </option>
+                        </select>
+                        <InputError :message="assignmentForm.errors.assigned_to" />
+                        <label for="assignment-note" class="text-sm font-medium">Assignment note (optional)</label>
+                        <textarea
+                            id="assignment-note"
+                            v-model="assignmentForm.note"
+                            maxlength="2000"
+                            rows="3"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="assignmentForm.errors.note" />
+                        <button
+                            :disabled="assignmentForm.processing || request.assignment_candidates.length === 0"
+                            class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            {{ assignmentForm.processing ? 'Assigning…' : 'Save assignment' }}
+                        </button>
+                    </form>
+                </section>
+
+                <section v-if="request.can_transition" class="page-card p-5">
+                    <h2 class="font-semibold">Update status</h2>
+                    <form class="mt-4 grid gap-3" @submit.prevent="updateStatus">
+                        <label for="next-status" class="text-sm font-medium">New status</label>
+                        <select
+                            id="next-status"
+                            v-model="transitionForm.status"
+                            required
+                            class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        >
+                            <option v-for="nextStatus in request.available_transitions" :key="nextStatus" :value="nextStatus">
+                                {{ nextStatus.replaceAll('_', ' ') }}
+                            </option>
+                        </select>
+                        <InputError :message="transitionForm.errors.status" />
+                        <label for="transition-note" class="text-sm font-medium">
+                            Update note
+                            <span
+                                v-if="
+                                    transitionForm.status === 'resolved' || (request.status === 'resolved' && transitionForm.status === 'in_progress')
+                                "
+                            >
+                                (required)
+                            </span>
+                            <span v-else>(optional)</span>
+                        </label>
+                        <textarea
+                            id="transition-note"
+                            v-model="transitionForm.note"
+                            :required="
+                                transitionForm.status === 'resolved' || (request.status === 'resolved' && transitionForm.status === 'in_progress')
+                            "
+                            minlength="10"
+                            maxlength="2000"
+                            rows="3"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="transitionForm.errors.note" />
+                        <button
+                            :disabled="transitionForm.processing"
+                            class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            Save status
+                        </button>
+                    </form>
+                </section>
+
+                <section v-if="request.can_reject" class="page-card p-5">
+                    <h2 class="font-semibold">Reject request</h2>
+                    <form class="mt-4 grid gap-3" @submit.prevent="rejectRequest">
+                        <label for="rejection-reason" class="text-sm font-medium">Reason (10–2000 characters)</label>
+                        <textarea
+                            id="rejection-reason"
+                            v-model="rejectForm.reason"
+                            required
+                            minlength="10"
+                            maxlength="2000"
+                            rows="3"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="rejectForm.errors.reason" />
+                        <button
+                            :disabled="rejectForm.processing"
+                            class="w-fit rounded-md border border-destructive px-4 py-2 text-sm text-destructive disabled:opacity-50"
+                        >
+                            Reject request
+                        </button>
+                    </form>
+                </section>
+
+                <section v-if="request.can_close" class="page-card p-5">
+                    <h2 class="font-semibold">Close request</h2>
+                    <p class="mt-2 text-sm text-muted-foreground">Close this request after the work is complete.</p>
+                    <button
+                        :disabled="closeForm.processing"
+                        class="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        @click="closeRequest"
+                    >
+                        {{ closeForm.processing ? 'Closing…' : 'Close request' }}
+                    </button>
+                </section>
+
+                <section v-if="request.can_reopen" class="page-card p-5">
+                    <h2 class="font-semibold">Reopen request</h2>
+                    <form class="mt-4 grid gap-3" @submit.prevent="reopenRequest">
+                        <label for="reopen-note" class="text-sm font-medium">Reason for reopening (10–2000 characters)</label>
+                        <textarea
+                            id="reopen-note"
+                            v-model="reopenForm.note"
+                            required
+                            minlength="10"
+                            maxlength="2000"
+                            rows="3"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="reopenForm.errors.note" />
+                        <button
+                            :disabled="reopenForm.processing"
+                            class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            Reopen request
+                        </button>
+                    </form>
+                </section>
+
+                <section v-if="request.can_feedback || request.feedback" class="page-card p-5">
+                    <h2 class="font-semibold">Requester feedback</h2>
+                    <div v-if="request.feedback" class="mt-3">
+                        <p class="text-sm font-medium">Rating: {{ request.feedback.rating }} / 5</p>
+                        <p v-if="request.feedback.comment" class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                            {{ request.feedback.comment }}
+                        </p>
+                        <p class="mt-2 text-xs text-muted-foreground">Feedback submitted {{ displayDate(request.feedback.created_at) }}</p>
+                    </div>
+                    <form v-else class="mt-4 grid gap-3" @submit.prevent="submitFeedback">
+                        <label for="feedback-rating" class="text-sm font-medium">Rating</label>
+                        <select
+                            id="feedback-rating"
+                            v-model.number="feedbackForm.rating"
+                            required
+                            class="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        >
+                            <option v-for="rating in [5, 4, 3, 2, 1]" :key="rating" :value="rating">{{ rating }} / 5</option>
+                        </select>
+                        <InputError :message="feedbackForm.errors.rating" />
+                        <label for="feedback-comment" class="text-sm font-medium">Comment (optional)</label>
+                        <textarea
+                            id="feedback-comment"
+                            v-model="feedbackForm.comment"
+                            maxlength="2000"
+                            rows="3"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        <InputError :message="feedbackForm.errors.comment" />
+                        <button
+                            :disabled="feedbackForm.processing"
+                            class="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            Submit feedback
+                        </button>
+                    </form>
                 </section>
 
                 <section v-if="request.can_cancel" class="page-card border-destructive/40 p-5">

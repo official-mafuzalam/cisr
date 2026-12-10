@@ -64,7 +64,7 @@ const submit = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="New request" />
 
-        <main class="page-shell page-shell--narrow">
+        <main class="page-shell">
             <PageHeading
                 eyebrow="Campus services"
                 title="Submit a campus request"

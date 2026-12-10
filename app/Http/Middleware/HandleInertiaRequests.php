@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Notifications\ServiceRequestActivityNotification;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -37,14 +39,34 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $user = $request->user();
+        $cisrsNotifications = $user instanceof User
+            ? $user->notifications()->where('type', ServiceRequestActivityNotification::class)
+            : null;
 
-        return array_merge(parent::share($request), [
+        return [
             ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
-        ]);
+            'notifications' => [
+                'unreadCount' => $cisrsNotifications ? (clone $cisrsNotifications)->whereNull('read_at')->count() : 0,
+                'recent' => $cisrsNotifications
+                    ? (clone $cisrsNotifications)->latest()->limit(5)->get(['id', 'data', 'read_at', 'created_at'])
+                        ->map(static fn ($notification): array => [
+                            'id' => $notification->id,
+                            'ticket_no' => $notification->data['ticket_no'],
+                            'title' => $notification->data['title'],
+                            'message' => $notification->data['message'],
+                            'request_id' => $notification->data['request_id'],
+                            'read_at' => $notification->read_at?->toIso8601String(),
+                            'created_at' => $notification->created_at?->toIso8601String(),
+                        ])
+                        ->values()
+                    : [],
+            ],
+        ];
     }
 }

@@ -1,12 +1,12 @@
 # Campus Lost & Found System — System Design
 
-> **Status: Active.** This document describes the current Lost & Found product and its implemented architecture. The previous issue/service-request proposal is archived in [the historical CISRS design](./Campus%20Issue%20%26%20Service%20Request%20System%20%E2%80%93%20System%20Design.md). Delivery status and remaining work are tracked in the [implementation plan](./Campus%20Lost%20%26%20Found%20Implementation%20Plan.md).
+> **Historical/dormant reference.** This document describes the accidental Lost & Found pivot and is not the active product design. CISRS is active; use the [CISRS system design](./Campus%20Issue%20%26%20Service%20Request%20System%20%E2%80%93%20System%20Design.md) and [CISRS implementation plan](./CISRS%20Implementation%20Plan.md). Lost & Found code and data are preserved and still coexist with CISRS.
 
 Last updated: 2026-12-10
 
 ## 1. Purpose and scope
 
-The application helps a university community report lost and found belongings, find relevant reports, privately claim found items, and arrange an in-person handover. The Lost & Found workflows replace the former service-request product scope; the old request schema and routes are retained temporarily and are not part of this design.
+The application helps a university community report lost and found belongings, find relevant reports, privately claim found items, and arrange an in-person handover. This was an earlier product pivot and is retained as separate implementation context. The CISRS request schema and routes coexist with the Lost & Found schema and routes; this document does not claim that either feature set replaced or removed the other.
 
 The board is available only to signed-in, email-verified, active accounts. Report details and reporter contact information are shared with that community, not with anonymous visitors. The public home page explains the service and directs visitors to sign in or register.
 
@@ -252,4 +252,4 @@ For production, configure the database connection, mail transport, private file 
 
 Pest feature tests are the source of truth for report creation/editing, policy access, photo privacy, claim privacy and uniqueness, handover transitions, notification behavior, moderation, and validation. Frontend changes are verified with ESLint, Prettier, and the production Vite build. The implementation plan tracks full-suite, database, accessibility, and deployment checks for release.
 
-The legacy issue/service-request routes, tables, and data are retained until the Lost & Found replacement is accepted and a safe retirement decision is made. Do not delete legacy data or migrations as part of this feature. Anonymous reports, automatic matching, online identity-document proof, in-app notifications, SMS, and real-time chat are outside the current release scope.
+The CISRS issue/service-request routes, tables, and data are preserved alongside Lost & Found. Do not delete legacy data or migrations as part of the historical Lost & Found feature. Anonymous reports, automatic matching, online identity-document proof, in-app notifications, SMS, and real-time chat are outside the Lost & Found release scope.

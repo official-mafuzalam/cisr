@@ -16,7 +16,7 @@ const isActive = (href: string) => {
         );
     }
 
-    if (href === '/admin/departments') {
+    if (href === route('admin.departments.index')) {
         return ['/admin/departments', '/admin/categories', '/admin/locations'].some((path) => page.url === path || page.url.startsWith(`${path}?`));
     }
 
@@ -26,13 +26,20 @@ const isActive = (href: string) => {
 
 <template>
     <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Campus workspace</SidebarGroupLabel>
+        <SidebarGroupLabel>Campus services</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in items" :key="item.title">
                 <SidebarMenuButton as-child :is-active="isActive(item.href)">
                     <Link :href="item.href">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
+                        <span
+                            v-if="item.badge"
+                            class="ml-auto flex min-w-5 items-center justify-center rounded-full bg-sidebar-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-sidebar-primary-foreground"
+                            :aria-label="`${item.badge} unread notifications`"
+                        >
+                            {{ item.badge > 99 ? '99+' : item.badge }}
+                        </span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

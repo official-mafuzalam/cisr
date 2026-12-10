@@ -101,6 +101,12 @@ html {
         @apply transition-colors;
     }
 
+    a,
+    button,
+    [role='button'] {
+        @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+    }
+
     ::selection {
         @apply bg-primary/15 text-foreground;
     }
@@ -108,7 +114,7 @@ html {
 
 @layer components {
     .page-shell {
-        @apply mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8;
+        @apply mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8;
     }
 
     .page-shell--wide {
@@ -145,7 +151,39 @@ html {
     }
 
     .page-card {
-        @apply rounded-2xl border border-border/80 bg-card shadow-sm;
+        @apply min-w-0 rounded-2xl border border-border/80 bg-card shadow-sm;
+    }
+
+    .page-table-wrap {
+        @apply page-card overflow-x-auto;
+    }
+
+    .page-table {
+        @apply w-full text-left text-sm;
+    }
+
+    .page-table thead {
+        @apply bg-muted/50 text-xs uppercase text-muted-foreground;
+    }
+
+    .page-table th {
+        @apply px-4 py-3 font-medium;
+    }
+
+    .page-table tbody {
+        @apply divide-y divide-border;
+    }
+
+    .page-table td {
+        @apply px-4 py-3 align-top;
+    }
+
+    .page-empty {
+        @apply page-card px-6 py-10 text-center text-sm text-muted-foreground;
+    }
+
+    .page-pagination {
+        @apply flex flex-wrap items-center justify-center gap-2;
     }
 
     .campus-hero {

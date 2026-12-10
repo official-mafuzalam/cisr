@@ -2,10 +2,13 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/vue-starter-kit",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Campus issue and service request management system.",
     "keywords": [
+        "campus",
+        "cisrs",
         "laravel",
-        "framework"
+        "service-requests",
+        "university"
     ],
     "license": "MIT",
     "require": {
