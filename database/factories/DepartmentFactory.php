@@ -18,7 +18,11 @@ class DepartmentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->unique()->company(),
+            'code' => strtoupper(fake()->unique()->lexify('????')),
+            'email' => fake()->safeEmail(),
+            'description' => fake()->sentence(),
+            'is_active' => true,
         ];
     }
 }

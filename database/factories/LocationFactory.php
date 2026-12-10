@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\LocationType;
 use App\Models\Location;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,10 @@ class LocationFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->unique()->words(2, true),
+            'type' => fake()->randomElement(LocationType::cases())->value,
+            'parent_id' => null,
+            'is_active' => true,
         ];
     }
 }

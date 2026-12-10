@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\RequestAttachment;
+use App\Models\ServiceRequest;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +20,12 @@ class RequestAttachmentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'request_id' => ServiceRequest::factory(),
+            'uploaded_by' => User::factory(),
+            'path' => fake()->uuid().'.pdf',
+            'original_name' => fake()->word().'.pdf',
+            'mime_type' => 'application/pdf',
+            'size_kb' => fake()->numberBetween(1, 5120),
         ];
     }
 }

@@ -20,6 +20,19 @@ This plan turns the [system design](./Campus%20Issue%20%26%20Service%20Request%2
 5. **Keep the scope priority from the design.** Deliver all Must requirements before Should, then Could. Anonymous submissions and CSV export are optional v1 follow-ups.
 6. **Keep business rules centralized.** Workflow transitions, assignment, SLA deadlines, reopen/close, and audit writes belong in domain services and are covered by feature tests.
 
+## Implementation status — 2026-12-10
+
+| Phase | Status | Notes |
+| --- | --- | --- |
+| 0. Foundations | In progress | Laravel/Vue/Inertia baseline confirmed; university domain, timezone, and admin bootstrap decisions remain open. |
+| 1. Domain foundation | Implemented; MySQL verification pending | CISRS schema, enums, models, factories, and idempotent seed data are in place; Pest passes against SQLite. |
+| 2. Authentication and administration | Pending | Starter-kit auth still needs CISRS roles and requester identity rules. |
+| 3. Submit and track | Pending |  |
+| 4. Workflow | Pending |  |
+| 5. Notifications and SLA | Pending |  |
+| 6. Dashboards and reports | Pending |  |
+| 7. Hardening and release | Pending |  |
+
 ## 2. Delivery sequence
 
 The sequence below follows the design's seven-phase, eight-week estimate for one or two developers. Estimates are planning guidance; each phase is complete only when its exit checks pass. Feature tests should be added with the feature, not deferred to the final phase.
@@ -177,6 +190,7 @@ Apply these throughout every phase:
 - Implement one phase or cohesive feature at a time; avoid speculative work outside the approved scope.
 - Inspect relevant files before editing, reuse existing starter-kit patterns, and keep changes focused.
 - Add only tests that cover new or changed behavior; run the narrowest relevant test/check first.
+- After each completed batch and phase, run its validation, then commit and push to the configured Git remote. Never include unrelated user changes.
 - Keep plans, code comments, and progress notes concise; do not duplicate requirements already defined in this document or the system design.
 - Use agents only for substantial, independent work that benefits from parallel context. Handle small tasks and continuous cross-file changes directly; delegate a bounded task and avoid duplicate investigation.
 

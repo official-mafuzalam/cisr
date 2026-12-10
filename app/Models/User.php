@@ -2,14 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\RequesterType;
+use App\Enums\Role;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -21,6 +26,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'requester_type',
+        'university_id',
+        'phone',
+        'department_id',
+        'is_active',
     ];
 
     /**
@@ -43,6 +54,39 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'requester_type' => RequesterType::class,
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function submittedRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class, 'requester_id');
+    }
+
+    public function assignedRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class, 'assigned_to');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(RequestComment::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(RequestActivity::class);
+    }
+
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(RequestFeedback::class);
     }
 }

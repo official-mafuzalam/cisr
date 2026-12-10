@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\RequestComment;
+use App\Models\ServiceRequest;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +20,10 @@ class RequestCommentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'request_id' => ServiceRequest::factory(),
+            'user_id' => User::factory(),
+            'body' => fake()->paragraph(),
+            'is_internal' => false,
         ];
     }
 }
