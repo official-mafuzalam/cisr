@@ -20,6 +20,8 @@ interface ItemReport {
     occurred_on: string;
     location: string;
     status: string;
+    is_moderated: boolean;
+    moderation_reason: string | null;
     photo_url: string | null;
     reporter: { id: number; name: string; email: string; phone: string | null };
     activities: { action: string; created_at: string | null; user_name: string | null }[];
@@ -76,6 +78,10 @@ const formatTimestamp = (date: string | null) => (date ? new Date(date).toLocale
         <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
             <p v-if="statusMessage" class="rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm">
                 {{ statusMessage }}
+            </p>
+            <p v-if="report.is_moderated" class="rounded-md border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm">
+                This report is hidden pending administrative review. New claims and handovers are paused.
+                <span v-if="report.moderation_reason" class="mt-1 block">Review note: {{ report.moderation_reason }}</span>
             </p>
 
             <article class="overflow-hidden rounded-lg border">

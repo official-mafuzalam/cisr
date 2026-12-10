@@ -17,7 +17,24 @@ class ItemReportPolicy
 
     public function view(User $user, ItemReport $itemReport): bool
     {
-        return $user->is_active && $itemReport->exists;
+        if (! $user->is_active || ! $itemReport->exists) {
+            return false;
+        }
+
+        return $itemReport->moderated_at === null
+            || $user->role === Role::Admin
+            || $itemReport->reporter_id === $user->getKey()
+            || $itemReport->claims()->where('claimant_id', $user->getKey())->exists();
+    }
+
+    public function moderateAny(User $user): bool
+    {
+        return $user->is_active && $user->role === Role::Admin;
+    }
+
+    public function moderate(User $user, ItemReport $itemReport): bool
+    {
+        return $user->is_active && $user->role === Role::Admin && $itemReport->exists;
     }
 
     public function create(User $user): bool
@@ -51,6 +68,7 @@ class ItemReportPolicy
         return $user->is_active
             && $itemReport->type === ItemReportType::Found
             && $itemReport->status === ItemReportStatus::Open
+            && $itemReport->moderated_at === null
             && $itemReport->reporter_id !== $user->getKey()
             && ! $itemReport->claims()->where('claimant_id', $user->getKey())->exists();
     }
@@ -60,6 +78,7 @@ class ItemReportPolicy
         return $user->is_active
             && $itemReport->reporter_id === $user->getKey()
             && $itemReport->type === ItemReportType::Found
-            && $itemReport->status === ItemReportStatus::Open;
+            && $itemReport->status === ItemReportStatus::Open
+            && $itemReport->moderated_at === null;
     }
 }

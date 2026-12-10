@@ -21,6 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $reporter_id
  * @property ItemReportStatus $status
  * @property string|null $photo_path
+ * @property Carbon|null $moderated_at
+ * @property int|null $moderated_by
+ * @property string|null $moderation_reason
  */
 class ItemReport extends Model
 {
@@ -36,6 +39,9 @@ class ItemReport extends Model
         'reporter_id',
         'status',
         'photo_path',
+        'moderated_at',
+        'moderated_by',
+        'moderation_reason',
     ];
 
     protected function casts(): array
@@ -44,6 +50,7 @@ class ItemReport extends Model
             'type' => ItemReportType::class,
             'status' => ItemReportStatus::class,
             'occurred_on' => 'date',
+            'moderated_at' => 'datetime',
         ];
     }
 
@@ -60,5 +67,10 @@ class ItemReport extends Model
     public function claims(): HasMany
     {
         return $this->hasMany(ItemClaim::class);
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderated_by');
     }
 }

@@ -9,6 +9,10 @@ use App\Enums\Role;
 use App\Models\ItemClaim;
 use App\Models\ItemReport;
 use App\Models\User;
+use App\Notifications\ItemClaimOutcomeNotification;
+use App\Notifications\ItemClaimSubmittedNotification;
+use App\Notifications\ItemReportClosedNotification;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -123,17 +127,26 @@ class ItemReportService
                 'action' => 'closed',
             ]);
         });
+
+        if ($actor->role === Role::Admin && $actor->getKey() !== $itemReport->reporter_id) {
+            $itemReport->loadMissing('reporter');
+
+            if ($itemReport->reporter->is_active) {
+                $itemReport->reporter->notify(new ItemReportClosedNotification($itemReport));
+            }
+        }
     }
 
     public function submitClaim(User $claimant, ItemReport $itemReport, string $message): ItemClaim
     {
-        return DB::transaction(function () use ($claimant, $itemReport, $message): ItemClaim {
+        $claim = DB::transaction(function () use ($claimant, $itemReport, $message): ItemClaim {
             $lockedReport = ItemReport::query()->lockForUpdate()->findOrFail($itemReport->getKey());
 
             if (
                 ! $claimant->is_active
                 || $lockedReport->type !== ItemReportType::Found
                 || $lockedReport->status !== ItemReportStatus::Open
+                || $lockedReport->moderated_at !== null
                 || $lockedReport->reporter_id === $claimant->getKey()
             ) {
                 throw ValidationException::withMessages(['claim' => 'This found item cannot be claimed.']);
@@ -155,6 +168,14 @@ class ItemReportService
 
             return $claim;
         });
+
+        $itemReport->loadMissing('reporter');
+
+        if ($itemReport->reporter->is_active) {
+            $itemReport->reporter->notify(new ItemClaimSubmittedNotification($itemReport));
+        }
+
+        return $claim;
     }
 
     public function markReturned(User $finder, ItemReport $itemReport, int $claimId): void
@@ -167,6 +188,7 @@ class ItemReportService
                 || $lockedReport->reporter_id !== $finder->getKey()
                 || $lockedReport->type !== ItemReportType::Found
                 || $lockedReport->status !== ItemReportStatus::Open
+                || $lockedReport->moderated_at !== null
             ) {
                 throw ValidationException::withMessages(['report' => 'Only the finder can close an open found-item report.']);
             }
@@ -193,5 +215,72 @@ class ItemReportService
                 'action' => 'returned',
             ]);
         });
+
+        ItemClaim::query()
+            ->with('claimant')
+            ->where('item_report_id', $itemReport->getKey())
+            ->get()
+            ->each(function (ItemClaim $claim) use ($itemReport): void {
+                if ($claim->claimant->is_active) {
+                    $claim->claimant->notify(new ItemClaimOutcomeNotification(
+                        $itemReport,
+                        $claim->status === ItemClaimStatus::Returned,
+                    ));
+                }
+            });
+    }
+
+    public function hideForModeration(User $moderator, ItemReport $itemReport, string $reason): void
+    {
+        $this->authorizeModerator($moderator);
+
+        DB::transaction(function () use ($moderator, $itemReport, $reason): void {
+            $lockedReport = ItemReport::query()->lockForUpdate()->findOrFail($itemReport->getKey());
+
+            if ($lockedReport->moderated_at !== null) {
+                throw ValidationException::withMessages(['report' => 'This item report is already hidden.']);
+            }
+
+            $lockedReport->update([
+                'moderated_at' => now(),
+                'moderated_by' => $moderator->getKey(),
+                'moderation_reason' => $reason,
+            ]);
+            $lockedReport->activities()->create([
+                'user_id' => $moderator->getKey(),
+                'action' => 'moderated_hidden',
+                'note' => $reason,
+            ]);
+        });
+    }
+
+    public function restoreAfterModeration(User $moderator, ItemReport $itemReport): void
+    {
+        $this->authorizeModerator($moderator);
+
+        DB::transaction(function () use ($moderator, $itemReport): void {
+            $lockedReport = ItemReport::query()->lockForUpdate()->findOrFail($itemReport->getKey());
+
+            if ($lockedReport->moderated_at === null) {
+                throw ValidationException::withMessages(['report' => 'This item report is not hidden.']);
+            }
+
+            $lockedReport->update([
+                'moderated_at' => null,
+                'moderated_by' => null,
+                'moderation_reason' => null,
+            ]);
+            $lockedReport->activities()->create([
+                'user_id' => $moderator->getKey(),
+                'action' => 'moderated_restored',
+            ]);
+        });
+    }
+
+    private function authorizeModerator(User $user): void
+    {
+        if (! $user->is_active || $user->role !== Role::Admin) {
+            throw new AuthorizationException;
+        }
     }
 }

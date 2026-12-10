@@ -7,6 +7,9 @@ use App\Models\ItemClaim;
 use App\Models\ItemReport;
 use App\Models\ItemReportActivity;
 use App\Models\User;
+use App\Notifications\ItemClaimOutcomeNotification;
+use App\Notifications\ItemClaimSubmittedNotification;
+use Illuminate\Support\Facades\Notification;
 
 function createFoundReport(User $finder): ItemReport
 {
@@ -23,6 +26,7 @@ function createFoundReport(User $finder): ItemReport
 }
 
 it('keeps claim details private to the claimant and finder', function () {
+    Notification::fake();
     $finder = User::factory()->create();
     $claimant = User::factory()->create(['phone' => '555-0199']);
     $other = User::factory()->create();
@@ -34,6 +38,7 @@ it('keeps claim details private to the claimant and finder', function () {
 
     $claim = ItemClaim::query()->firstOrFail();
     expect($claim->status)->toBe(ItemClaimStatus::Pending);
+    Notification::assertSentTo($finder, ItemClaimSubmittedNotification::class);
     expect(ItemReportActivity::query()->where('item_report_id', $report->getKey())->where('action', 'claim_submitted')->count())->toBe(1);
 
     $this->actingAs($finder)->get(route('lost-found.show', $report))
@@ -62,6 +67,7 @@ it('keeps claim details private to the claimant and finder', function () {
 });
 
 it('lets only the finder return a found item after selecting a pending claimant', function () {
+    Notification::fake();
     $finder = User::factory()->create();
     $firstClaimant = User::factory()->create();
     $secondClaimant = User::factory()->create();
@@ -95,6 +101,8 @@ it('lets only the finder return a found item after selecting a pending claimant'
         ->and($firstClaim->refresh()->status)->toBe(ItemClaimStatus::Returned)
         ->and($secondClaim->refresh()->status)->toBe(ItemClaimStatus::NotSelected)
         ->and(ItemReportActivity::query()->where('item_report_id', $report->getKey())->where('action', 'returned')->count())->toBe(1);
+    Notification::assertSentTo($firstClaimant, ItemClaimOutcomeNotification::class, fn (ItemClaimOutcomeNotification $notification): bool => $notification->returned);
+    Notification::assertSentTo($secondClaimant, ItemClaimOutcomeNotification::class, fn (ItemClaimOutcomeNotification $notification): bool => ! $notification->returned);
 
     $this->actingAs($firstClaimant)->get(route('lost-found.show', $report))
         ->assertInertia(fn ($page) => $page->where('report.my_claim.status', 'returned'));

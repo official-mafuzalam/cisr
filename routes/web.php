@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\ItemReportModerationController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ItemReportController;
@@ -40,6 +41,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
     Route::put('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
     Route::post('admin/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('admin.users.toggle-active');
+
+    Route::get('admin/lost-found', [ItemReportModerationController::class, 'index'])->name('admin.lost-found.index');
+    Route::post('admin/lost-found/{itemReport}/hide', [ItemReportModerationController::class, 'hide'])->name('admin.lost-found.hide');
+    Route::post('admin/lost-found/{itemReport}/restore', [ItemReportModerationController::class, 'restore'])->name('admin.lost-found.restore');
 
     Route::get('lost-found', [ItemReportController::class, 'index'])->name('lost-found.index');
     Route::get('lost-found/create', [ItemReportController::class, 'create'])->name('lost-found.create');

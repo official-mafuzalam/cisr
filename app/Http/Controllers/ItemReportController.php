@@ -6,6 +6,7 @@ use App\Enums\ItemCategory;
 use App\Enums\ItemClaimStatus;
 use App\Enums\ItemReportStatus;
 use App\Enums\ItemReportType;
+use App\Enums\Role;
 use App\Http\Requests\MarkItemReturnedRequest;
 use App\Http\Requests\SaveItemReportRequest;
 use App\Http\Requests\StoreItemClaimRequest;
@@ -36,6 +37,7 @@ class ItemReportController extends Controller
 
         $reports = ItemReport::query()
             ->where('status', $status)
+            ->whereNull('moderated_at')
             ->with('reporter:id,name,email,phone')
             ->when($filters['type'] ?? null, fn (Builder $query, string $type) => $query->where('type', $type))
             ->when($filters['category'] ?? null, fn (Builder $query, string $category) => $query->where('category', $category))
@@ -115,6 +117,10 @@ class ItemReportController extends Controller
                 'occurred_on' => $itemReport->occurred_on->toDateString(),
                 'location' => $itemReport->location,
                 'status' => $itemReport->status->value,
+                'is_moderated' => $itemReport->moderated_at !== null,
+                'moderation_reason' => $itemReport->reporter_id === $viewer->getKey() || $viewer->role === Role::Admin
+                    ? $itemReport->moderation_reason
+                    : null,
                 'photo_url' => $itemReport->photo_path === null ? null : route('lost-found.photo', $itemReport),
                 'reporter' => $itemReport->reporter->only(['id', 'name', 'email', 'phone']),
                 'activities' => $activities->map(fn ($activity): array => [
