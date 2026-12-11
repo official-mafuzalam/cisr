@@ -82,7 +82,7 @@ const statusLabel = (status: string) => status.replaceAll('_', ' ');
 
                 <div class="grid gap-3 self-center">
                     <div class="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur">
-                        <ClipboardList class="mb-5 size-7 text-amber-200" aria-hidden="true" />
+                        <ClipboardList class="mb-5 size-7 text-sky-200" aria-hidden="true" />
                         <p class="text-sm font-semibold">Your campus support workspace</p>
                         <p class="mt-1 text-xs leading-5 text-white/70">Requests, status updates, and team communication in one place.</p>
                     </div>

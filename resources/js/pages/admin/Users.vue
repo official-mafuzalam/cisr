@@ -43,6 +43,8 @@ const createForm = useForm({
     university_id: '',
     phone: '',
     department_id: null as number | null,
+    password: '',
+    password_confirmation: '',
 });
 
 const editForm = useForm({
@@ -187,6 +189,27 @@ const goToPage = (pageNumber: number) => {
                             <span v-if="createForm.errors.university_id" class="text-destructive">{{ createForm.errors.university_id }}</span>
                         </label>
                     </template>
+                    <label class="grid gap-1 text-sm">
+                        Password (optional)
+                        <input
+                            v-model="createForm.password"
+                            type="password"
+                            autocomplete="new-password"
+                            class="h-10 rounded-md border border-input bg-background px-3"
+                        />
+                        <span class="text-xs text-muted-foreground">Leave blank to email a password setup link instead.</span>
+                        <span v-if="createForm.errors.password" class="text-destructive">{{ createForm.errors.password }}</span>
+                    </label>
+                    <label class="grid gap-1 text-sm">
+                        Confirm password
+                        <input
+                            v-model="createForm.password_confirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            :required="createForm.password !== ''"
+                            class="h-10 rounded-md border border-input bg-background px-3"
+                        />
+                    </label>
                     <label class="grid gap-1 text-sm">
                         Phone (optional)
                         <input v-model="createForm.phone" maxlength="20" class="h-10 rounded-md border border-input bg-background px-3" />

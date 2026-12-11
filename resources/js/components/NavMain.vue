@@ -2,26 +2,36 @@
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     items: NavItem[];
 }>();
 
 const page = usePage();
 
-const isActive = (href: string) => {
-    if (href === '/requests') {
-        return (
-            page.url === href || page.url.startsWith('/requests?') || (page.url.startsWith('/requests/') && !page.url.startsWith('/requests/create'))
-        );
+// route() returns absolute URLs while page.url is a path, so compare pathnames only.
+const toPath = (href: string) => new URL(href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+
+// Highlight the most specific item whose path matches the current page or one of its sub-pages
+// (e.g. /requests/create → "New request", /requests/12 → "Requests", /lost-found/5/edit → "Lost & Found").
+const activeHref = computed(() => {
+    const current = toPath(page.url);
+    let best: string | null = null;
+    let bestLength = -1;
+
+    for (const item of props.items) {
+        const path = toPath(item.href);
+        if ((current === path || current.startsWith(`${path}/`)) && path.length > bestLength) {
+            best = item.href;
+            bestLength = path.length;
+        }
     }
 
-    if (href === route('admin.departments.index')) {
-        return ['/admin/departments', '/admin/categories', '/admin/locations'].some((path) => page.url === path || page.url.startsWith(`${path}?`));
-    }
+    return best;
+});
 
-    return page.url === href || page.url.startsWith(`${href}?`);
-};
+const isActive = (href: string) => href === activeHref.value;
 </script>
 
 <template>

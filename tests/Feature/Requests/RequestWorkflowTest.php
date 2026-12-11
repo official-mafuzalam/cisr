@@ -9,6 +9,7 @@ use App\Models\RequestActivity;
 use App\Models\RequestFeedback;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 function workflowRequest(
     User $requester,
@@ -281,4 +282,30 @@ it('accepts one 1-to-5 requester rating for a closed request and logs feedback',
 
     expect(RequestFeedback::query()->count())->toBe(1)
         ->and($serviceRequest->activities()->count())->toBe(1);
+});
+
+it('stores in-app notifications immediately even when mail is queued without a worker', function () {
+    config(['queue.default' => 'database']);
+    $department = Department::factory()->create();
+    $supervisor = workflowStaff(Role::Supervisor, $department);
+    $handler = workflowStaff(Role::Handler, $department);
+    $serviceRequest = workflowRequest(User::factory()->create(), $department);
+
+    $this->actingAs($supervisor)
+        ->put(route('requests.assignment.update', $serviceRequest), ['assigned_to' => $handler->id])
+        ->assertRedirect(route('requests.show', $serviceRequest));
+
+    expect($handler->fresh()->notifications()->count())->toBeGreaterThan(0)
+        ->and(DB::table('jobs')->count())->toBeGreaterThan(0);
+});
+
+it('returns a status error when assigning a request that is no longer assignable', function () {
+    $department = Department::factory()->create();
+    $supervisor = workflowStaff(Role::Supervisor, $department);
+    $handler = workflowStaff(Role::Handler, $department);
+    $serviceRequest = workflowRequest(User::factory()->create(), $department, RequestStatus::Resolved, $handler);
+
+    $this->actingAs($supervisor)
+        ->put(route('requests.assignment.update', $serviceRequest), ['assigned_to' => workflowStaff(Role::Handler, $department)->id])
+        ->assertSessionHasErrors('status');
 });

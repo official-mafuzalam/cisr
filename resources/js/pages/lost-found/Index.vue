@@ -173,7 +173,11 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
                             <div class="flex items-center justify-between gap-2">
                                 <span
                                     class="rounded-full px-3 py-1 text-xs font-semibold capitalize"
-                                    :class="report.type === 'found' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'"
+                                    :class="
+                                        report.type === 'found'
+                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                            : 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
+                                    "
                                 >
                                     {{ report.type }} item
                                 </span>

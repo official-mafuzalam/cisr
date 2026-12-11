@@ -32,6 +32,19 @@ class ServiceRequestActivityNotification extends Notification implements ShouldQ
     }
 
     /**
+     * Store in-app notifications immediately so they appear even when no queue worker is running; only mail is queued.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+            'mail' => (string) config('queue.default'),
+        ];
+    }
+
+    /**
      * @return array<string, int|string|null>
      */
     public function toDatabase(object $notifiable): array

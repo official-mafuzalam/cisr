@@ -48,11 +48,21 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         $data = $this->normalizeRoleData($request->validated());
+        $password = $data['password'] ?? null;
+        unset($data['password'], $data['password_confirmation']);
+
         $user = User::create([
             ...$data,
-            'password' => Str::random(64),
+            'password' => $password ?? Str::random(64),
             'is_active' => true,
         ]);
+
+        if ($password !== null) {
+            // The admin set the password directly, so the account is usable immediately without email round-trips.
+            $user->markEmailAsVerified();
+
+            return to_route('admin.users.index')->with('status', 'Account created with the password you set. The user can log in now.');
+        }
 
         $resetStatus = Password::sendResetLink(['email' => $user->email]);
 

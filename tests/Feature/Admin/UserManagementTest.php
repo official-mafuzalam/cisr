@@ -140,3 +140,40 @@ it('prevents deactivating or demoting the last active administrator', function (
 
     expect($admin->refresh()->is_active)->toBeTrue();
 });
+
+it('lets administrators set a password so the account can log in immediately without emails', function () {
+    Notification::fake();
+
+    $admin = User::factory()->create(['role' => Role::Admin, 'requester_type' => null, 'university_id' => null, 'department_id' => null]);
+    $department = Department::factory()->create();
+
+    $this->actingAs($admin)->post(route('admin.users.store'), [
+        'name' => 'Direct Handler',
+        'email' => 'direct.handler@example.test',
+        'role' => Role::Handler->value,
+        'department_id' => $department->id,
+        'password' => 'Secret-pass-123',
+        'password_confirmation' => 'Secret-pass-123',
+    ])->assertRedirect(route('admin.users.index'))->assertSessionHasNoErrors();
+
+    $user = User::query()->where('email', 'direct.handler@example.test')->firstOrFail();
+    expect($user->hasVerifiedEmail())->toBeTrue();
+    Notification::assertNothingSent();
+
+    auth()->logout();
+    $this->post(route('login'), ['email' => 'direct.handler@example.test', 'password' => 'Secret-pass-123']);
+    $this->assertAuthenticatedAs($user);
+});
+
+it('rejects a mismatched admin-set password', function () {
+    $admin = User::factory()->create(['role' => Role::Admin, 'requester_type' => null, 'university_id' => null, 'department_id' => null]);
+
+    $this->actingAs($admin)->post(route('admin.users.store'), [
+        'name' => 'Bad Password',
+        'email' => 'bad.password@example.test',
+        'role' => Role::Handler->value,
+        'department_id' => Department::factory()->create()->id,
+        'password' => 'Secret-pass-123',
+        'password_confirmation' => 'different',
+    ])->assertSessionHasErrors('password');
+});

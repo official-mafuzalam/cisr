@@ -23,7 +23,7 @@ defineProps<{
             <main class="mx-auto grid w-full flex-1 items-center gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:py-14">
                 <aside class="campus-auth-aside relative hidden overflow-hidden rounded-3xl p-10 text-white shadow-xl lg:block">
                     <div class="relative z-10 max-w-xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">Campus Issue &amp; Service Request System</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">Campus Issue &amp; Service Request System</p>
                         <h2 class="mt-5 font-serif text-4xl font-semibold leading-tight xl:text-5xl">
                             A clearer path from campus issue to resolution.
                         </h2>

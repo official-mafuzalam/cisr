@@ -189,7 +189,7 @@ const goToPage = (pageNumber: number) => {
                 </Link>
             </nav>
 
-            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm">{{ status }}</p>
+            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">{{ status }}</p>
             <p v-if="warning" class="rounded-xl border border-amber-600/30 bg-amber-600/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 {{ warning }}
             </p>

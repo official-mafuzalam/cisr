@@ -297,7 +297,12 @@ const displayDate = (value: string | null) => (value ? new Date(value).toLocaleS
                                 {{ candidate.name }}
                             </option>
                         </select>
+                        <p v-if="request.assignment_candidates.length === 0" class="text-sm text-destructive">
+                            No active handler in {{ request.department?.name ?? 'this department' }}. Create one under Admin → Users with this
+                            department.
+                        </p>
                         <InputError :message="assignmentForm.errors.assigned_to" />
+                        <InputError :message="(assignmentForm.errors as Record<string, string>).status" />
                         <label for="assignment-note" class="text-sm font-medium">Assignment note (optional)</label>
                         <textarea
                             id="assignment-note"

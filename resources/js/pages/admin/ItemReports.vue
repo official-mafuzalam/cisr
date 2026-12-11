@@ -80,7 +80,7 @@ const goToPage = (pageNumber: number) => {
                 description="Review reports and hide inappropriate listings without deleting their history."
             />
 
-            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm">{{ status }}</p>
+            <p v-if="status" class="page-card border-emerald-600/30 bg-emerald-600/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">{{ status }}</p>
 
             <form class="page-card flex flex-wrap gap-2 p-4" @submit.prevent="applySearch">
                 <input

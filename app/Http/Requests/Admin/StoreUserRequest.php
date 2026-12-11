@@ -9,6 +9,7 @@ use App\Rules\UniversityEmail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -51,6 +52,7 @@ class StoreUserRequest extends FormRequest
                 'max:30',
                 Rule::unique(User::class),
             ],
+            'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
             'phone' => ['nullable', 'string', 'max:20'],
             'department_id' => [
                 Rule::requiredIf(in_array($this->input('role'), [Role::Handler->value, Role::Supervisor->value], true)),
